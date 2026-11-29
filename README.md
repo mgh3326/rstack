@@ -35,7 +35,7 @@ loaded catalog; restart and inspect each harness after a rollout.
 The two former release and revision tools are removed, and the installer no longer links them. rob-lookup is retired: archived issues
 now live in handoffkeep docs and the archive job reports the active issue count.
 Arbiter is retired, replaced by `panewire jobs list` (hk 2718). Rollout waits for
-that panewire release, sequenced by the desk. `bin/pr-trailers` (not linked) prints the Mergewake trailer block for a PR opened without a worker job; `tests/test-pr-trailers.sh` covers it.
+that panewire release, sequenced by the desk. `bin/pr-trailers` (not linked) prints the Mergewake trailer block for a PR opened without a worker job; `tests/test-pr-trailers.sh` covers it. `bin/rollout-notice FROM TO` (not linked) prints the one-line rollout notice naming the changed skill files and sections for the post-merge install step (hk 7351); `tests/test-rollout-notice.sh` covers it.
 
 First-party skills are in `skills/`: robin-mode, wake, ops, fleet-review and desk.
 `skills/robin-mode/SKILL.md` owns the work boundary and fleet adapter. Upstream

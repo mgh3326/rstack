@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Print the one-line rollout notice for an rstack range: which skills changed, in which sections.
+
+Usage: bin/rollout-notice FROM TO [--repo DIR]
+
+FROM and TO are git revisions (the previously installed head and the new one).
+Only first-party skills (skills/<name>/...) count. For each changed file the notice
+names the markdown headings whose sections contain a changed line (in the TO version);
+a new file says "new file" and a removed one "removed". The line ends with the action: call the
+skill again before its next use, because a session keeps the text it loaded.
+
+Exit: 0 printed a notice; 1 no skill file changed in the range (send nothing); 2 error.
+"""
+
+import argparse
+import re
+import subprocess
+import sys
+
+HEADING = re.compile(r'^(#{1,6})\s+(.*?)\s*#*\s*$')
+HUNK = re.compile(r'^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@')
+
+
+def fail(message):
+    print(f'rollout-notice: {message}', file=sys.stderr)
+    sys.exit(2)
+
+
+def git(repo, *args):
+    result = subprocess.run(['git', '-C', repo, *args], capture_output=True, text=True)
+    if result.returncode != 0:
+        fail(f'git {" ".join(args)} failed: {result.stderr.strip()}')
+    return result.stdout
+
+
+def headings(text):
+    """List of (line number, heading text) in order, outside fenced code blocks."""
+    found, fenced = [], False
+    for number, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith('```'):
+            fenced = not fenced
+            continue
+        match = None if fenced else HEADING.match(line)
+        if match:
+            found.append((number, match.group(2)))
+    return found
+
+
+def section_of(heads, line):
+    name = None
+    for number, text in heads:
+        if number > line:
+            break
+        name = text
+    return name or '(top)'
+
+
+def changed_lines(repo, rev_from, rev_to, path):
+    """Line numbers on the TO side that the diff touches."""
+    diff = git(repo, 'diff', '-U0', '--no-color', rev_from, rev_to, '--', path)
+    lines = []
+    for row in diff.splitlines():
+        match = HUNK.match(row)
+        if not match:
+            continue
+        start, count = int(match.group(3)), int(match.group(4) or '1')
+        # A pure deletion has count 0 at the position after which lines were removed.
+        lines.extend(range(start, start + count) if count else [max(start, 1)])
+    return lines
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Print the rstack rollout notice for a range.')
+    parser.add_argument('rev_from')
+    parser.add_argument('rev_to')
+    parser.add_argument('--repo', default='.')
+    args = parser.parse_args()
+
+    short_from = git(args.repo, 'rev-parse', '--short', args.rev_from).strip()
+    short_to = git(args.repo, 'rev-parse', '--short', args.rev_to).strip()
+    status = git(args.repo, 'diff', '--name-status', '--no-renames', args.rev_from, args.rev_to, '--', 'skills/')
+
+    by_skill = {}
+    for row in status.splitlines():
+        code, path = row.split('\t', 1)
+        parts = path.split('/')
+        if len(parts) < 3:
+            continue
+        skill, rel = parts[1], '/'.join(parts[2:])
+        if not rel.endswith('.md'):
+            sections = []
+        elif code == 'D':
+            sections = ['removed']
+        elif code == 'A':
+            sections = ['new file']
+        else:
+            heads = headings(git(args.repo, 'show', f'{args.rev_to}:{path}'))
+            seen = []
+            for line in changed_lines(args.repo, args.rev_from, args.rev_to, path):
+                name = section_of(heads, line)
+                if name not in seen:
+                    seen.append(name)
+            sections = seen
+        by_skill.setdefault(skill, []).append((rel, sections))
+
+    if not by_skill:
+        print(f'rollout-notice: no skill change in {short_from}..{short_to}', file=sys.stderr)
+        sys.exit(1)
+
+    parts = []
+    for skill in sorted(by_skill):
+        files = []
+        for rel, sections in sorted(by_skill[skill]):
+            files.append(f'{rel}: {", ".join(sections)}' if sections else rel)
+        parts.append(f'{skill} ({" | ".join(files)})')
+    names = ', '.join(sorted(by_skill))
+    print(f'[rstack] ROLLOUT {short_from}..{short_to} | changed: {"; ".join(parts)} | '
+          f'call Skill {names} again before its next use; the text you loaded is older')
+
+
+if __name__ == '__main__':
+    main()
