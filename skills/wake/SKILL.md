@@ -682,7 +682,7 @@ Until panewire hk 4262 ships, at round 5 the worker ESCs with every finding so t
 *Temporary (operator 2026-11-12, hk 4268): ends when mergewake hk 4264 ships (hk 4264).*
 Until mergewake hk 4264 ships, at round 7 the worker ESCs so the design session can keep the PR held while it cuts scope or takes one SS consult. After mergewake hk 4264 ships, mergewake holds the PR and sends the design lane one event at round 7.
 - A worker files at most one follow-up hk task for the PR, in the same project and lane and related to the parent task; put the findings in its list. The rule covers deferred findings and a fix that missed the merge. For a deferred finding, the worker replies `Disposition: defer <id>`. The worker sends one `info` naming the task. Ask the design session only for a missing fact or a design choice; a fix that missed the merge does not get a second PR or an ESC (operator decision 150).
-- A worker whose READY is recorded and whose wait times out ends its turn with `info`, not `blocked`; `blocked` is for a worker that has not reached READY. Wait for a busy Unity slot without an event and report it only after the brief's limit. If the review command cannot run on the worker's host, report it to the review tool's design lane, not this repository's lane (operator decision 152).
+- A worker whose READY is recorded and whose wait times out ends its turn with `info`, not `blocked`; `blocked` is for a worker that has not reached READY. A GitHub write refused with a secondary limit is not a wait timeout; it has its own rule below. Wait for a busy Unity slot without an event and report it only after the brief's limit. If the review command cannot run on the worker's host, report it to the review tool's design lane, not this repository's lane (operator decision 152).
 - Vendored pstack skills follow the fleet adapter in `robin-mode` (rstack) §Fleet adapter for vendored pstack.
 - A refactor that moves or replaces existing checks: put the preservation table (`wake`
   §READY, Preservation evidence) in the report and PR body before the first READY, and rerun it
@@ -712,6 +712,8 @@ Until mergewake hk 4264 ships, at round 7 the worker ESCs so the design session 
   429): try it again at most 4 times, 1, 2, 4 and 8 minutes apart, never faster and never from a
   background loop. If the last try fails, keep the text in your report, emit one `blocked` event to
   your parent lane and end the turn.
+  This holds before and after READY: the text still has to be posted, so the owner lane has
+  something to do and the event is `blocked` (operator decision 561, as read by its owner lane).
 
 ## Done
 Write ~/work/herdr-inbox/jobs/<job>/report.md — outside the worktree, so it does not affect
