@@ -33,7 +33,7 @@ REQUIRED = [
     ("wake", "worker-round-3-consult-esc", r"At round 3 without a pass, the worker stops patching and ESCs its design lane for a consult one grade above its seat in another family, with the packet as an hk doc key \(every finding and a question about the root cause\)"),
     ("wake", "worker-review-not-run", r"Review: do not run mergewake review yourself; the daemon reviews the PR before merge and sends findings to your lane\."),
     ("fleet", "defer-follow-up-worker-owns", r"The worker files at most one follow-up hk task per PR, in the same project and lane and related to the parent task; put the findings in its list"),
-    ("fleet", "defer-disposition-info", r"For a deferred finding, the worker replies `Disposition: defer <id>`\. The worker sends one `info` to the design session naming the task"),
+    ("fleet", "defer-disposition-info", r"For a deferred finding, the worker answers with a `defer hk <id>` line\. The worker sends one `info` to the design session naming the task"),
     ("fleet", "defer-asks-fact-or-choice", r"Ask the design session only for a missing fact or a design choice"),
     ("fleet", "missed-merge-fix-follows-up", r"The same worker files a follow-up task for a fix that missed the merge; do not open a second PR or ESC it to the design session"),
     ("fleet", "ladder-panewire-interim-marker", r"\*Temporary \(operator 2026-11-12, hk 4268\): ends when panewire hk 4262 ships \(hk 4262\)\.\*"),
