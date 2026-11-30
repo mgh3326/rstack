@@ -429,6 +429,8 @@ REQUIRED = [
 
 # Rows that must be absent: consult resolution does not take an author family.
 FORBIDDEN = [
+    # Operator decision 559 A (hk 7528, 7531): after READY a worker ends its turn; the old Done tail "stay in the pane until mergewake merges the PR" is revoked.
+    ("wake", None, "worker-stays-until-merge", r"(?i)stay\s+in\s+the\s+pane\s+until\s+mergewake\s+merges"),
     # Operator decision 314 (hk 4843): workers do not run mergewake review; the daemon reviews before merge.
     # Operator decision 313 (hk 4843): the round-3 worker ESCs its design lane; no worker-side `ops` consult sentence.
     ("wake", None, "worker-runs-mergewake-review", r"(?i)(?<!not )run (?:once )?`[^`]*mergewake review"),
@@ -666,6 +668,7 @@ for row, pattern in ROLE_RENAME_FORBIDDEN.items():
     count += 1
 
 injections = [
+    ("wake-stay-until-merge-readded", "wake", "## Done\n", "## Done\n\nAfter READY, fix the findings sent to you and stay in the pane until mergewake merges the PR and reaps it.\n"),
     ("wake-blocked-after-ready-readded", "wake", "## Rules\n", "## Rules\n\nAfter READY is recorded, a wait timeout becomes a `blocked` event.\n"),
     ("ops-blocked-after-ready-readded", "ops", "## Invariants (all references)\n", "## Invariants (all references)\n\nAfter READY is recorded, a wait timeout becomes a `blocked` event.\n"),
     ("wake-old-round-3-ladder-step-rules", "wake", "## Rules\n", "## Rules\n\nOn the round-3 ESC, re-spawns the PR's work pinned to the next rung.\n"),
