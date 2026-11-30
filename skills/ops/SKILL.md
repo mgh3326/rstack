@@ -43,6 +43,12 @@ open; the lead never deploys or performs the live mutation.
   `git ls-remote` before acting on it.
 - **No polling loops.** Wait for the pushed event or one bounded blocking wait
   (`watching.md`). A missing event is a task for panewire, not a loop.
+- **A GitHub write refused with a secondary limit** (HTTP 403 "secondary rate limit", 422 "abuse"
+  or 429) is tried again at most 4 times, 1, 2, 4 and 8 minutes apart; never in a faster loop and
+  never from a background loop. If the last try fails, keep the text in the report or an hk doc,
+  tell the owner lane once (a worker: one `blocked` event to its parent lane) and end the turn.
+  This holds for every seat that writes to GitHub: workers, design sessions and the desk
+  (operator decision 561).
 - **Before ending a turn, name the signal that will wake this pane** (a pushed event,
   a bounded blocking wait in the background, a scheduled wake); if there is none,
   run one bounded blocking wait in the background (for example

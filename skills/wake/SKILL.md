@@ -708,6 +708,10 @@ Until mergewake hk 4264 ships, at round 7 the worker ESCs so the design session 
   decision you cannot default.
 - After an ESC, stay in the pane and wait for the answer; the job is not over. To give up, run
   `panewire escalate <job> --question '<why>'`.
+- A GitHub write (a thread reply, comment or PR) refused with a secondary limit (403, 422 abuse or
+  429): try it again at most 4 times, 1, 2, 4 and 8 minutes apart, never faster and never from a
+  background loop. If the last try fails, keep the text in your report, emit one `blocked` event to
+  your parent lane and end the turn.
 
 ## Done
 Write ~/work/herdr-inbox/jobs/<job>/report.md — outside the worktree, so it does not affect
