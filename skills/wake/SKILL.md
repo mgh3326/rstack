@@ -724,7 +724,9 @@ If they differ, the list is empty, or any command fails (an upload warning, a fa
 upload), emit READY with the local path `~/work/herdr-inbox/jobs/<job>/report.md` and append `(hk upload failed)`.
 Never name the hk prefix unless the newest round's sha256 matched the local report.
 Readers pick the round by the newest-round rule in `wake` loop step 8.
-After READY you are still the PR's author (`wake` §READY): fix the findings sent to you and stay
-in the pane until mergewake merges the PR and reaps it, or the repo's design session, else
-operator-desk, says you are done.
+After READY you are still the PR's author (`wake` §READY): fix the findings sent to you. After READY
+and after each findings reply, end your turn: the next findings, or the answer to an ESC, are typed
+into this pane and wake it. Do not wait on the inbox, poll the PR or monitor anything. Do not close
+the pane: mergewake merges the PR and reaps it, or the repo's design session, else operator-desk,
+says you are done.
 ````

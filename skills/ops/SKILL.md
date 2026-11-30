@@ -47,7 +47,10 @@ open; the lead never deploys or performs the live mutation.
   a bounded blocking wait in the background, a scheduled wake); if there is none,
   run one bounded blocking wait in the background (for example
   `timeout 20m gh pr checks <n> --watch`, or `panewire inbox wait --lane <lane> --timeout 11m`;
-  `watching.md`) and act on its exit. After READY is recorded, a wait timeout ends the worker's
+  `watching.md`) and act on its exit. A worker after READY has a signal: the next findings or the
+  answer to an ESC are typed into its pane as a lane event, so after READY and after each findings
+  reply it ends its turn with no inbox wait, PR polling or monitoring (`wake` §Worker brief, Done);
+  the background wait is not for that case. After READY is recorded, a wait timeout ends the worker's
   turn with `info`, not `blocked`; `blocked` remains for a worker that has not reached READY. Before
   READY, a wait that times out twice becomes a `blocked` event to the owner lane, not a third wait.
   Wait for a busy Unity slot without an event and report it only after the brief's limit. If a review
