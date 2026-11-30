@@ -59,16 +59,24 @@ Severity decides blocking. Disposition is what you do about it.
 | critical, high | yes | **fix**; or **dismiss** only with evidence (a command and its output, or the exact code line that disproves it) — on a lead's own PR, the lead judges and records the evidence in its ledger; on every other PR, the repo's design session judges, or operator-desk while that repo has none open |
 | medium, low | no | **fix** (cheap and inside the contract, only while a critical or high finding is open), **dismiss** (one-line reason), or **defer** (follow-up hk task id) |
 
-- **After a head with no critical or high finding (operator decision 449):** once a head of the PR has no critical or high finding in any pass, push nothing more for medium or low findings in that PR. Answer each open medium finding in its thread with `Disposition: defer <id>`, file the PR's one follow-up task (same project and lane, kind fix, titled `PR #<n> follow-ups: ...`, every deferred finding with path:line), and leave the head as it is so the PR merges. While a critical or high finding is open, fix medium and low findings in the same push as the blocking fix. A failed required check is still fixed in the PR; critical and high findings are never deferred. A finding on the `fleet-review` never-skip list is never deferred, whatever its severity: fix it or escalate it under that rule.
+- **After a head with no critical or high finding (operator decision 449):** once a head of the PR has no critical or high finding in any pass, push nothing more for medium or low findings in that PR. Answer each open medium finding with a `defer hk <id>` line in the round's dispositions block, file the PR's one follow-up task (same project and lane, kind fix, titled `PR #<n> follow-ups: ...`, every deferred finding with path:line), and leave the head as it is so the PR merges. While a critical or high finding is open, fix medium and low findings in the same push as the blocking fix. A failed required check is still fixed in the PR; critical and high findings are never deferred. A finding on the `fleet-review` never-skip list is never deferred, whatever its severity: fix it or escalate it under that rule.
+- **How to answer a round (operator decision 560):** answer every finding of a round with one PR
+  conversation comment that holds a `Mergewake-Dispositions:` block, one line per finding:
+  `r<thread> fixed <sha>`, `r<thread> dismiss <evidence>` or `r<thread> defer hk <id>`, where
+  `r<thread>` is the id in the finding's `#discussion_r<id>` link (format: hk:doc
+  policy/mergewake-dispositions-block). No reply per thread. Text above the block is free, so the
+  same comment carries the test notes for its `fixed` lines. A refused line comes back in the next
+  findings as `disposition refused: r<thread> <reason>`; answer it in a new block. A thread reply
+  still counts, but it is not the default.
 - **fix** — a plausible correctness, security, privacy, data-loss, auth, idempotency, race or
-  shipped-behavior defect inside the contract. Fix it, reply with the commit SHA: a `Fixed in <sha>` reply names a test that fails on the previous reviewed head and passes on the new one, and claims only what that test shows; where no test can be written (a document line, a build file) the reply says so in one clause.
+  shipped-behavior defect inside the contract. Fix it and answer with a `fixed <sha>` line: the round's comment names a test that fails on the previous reviewed head and passes on the new one, and claims only what that test shows; where no test can be written (a document line, a build file) the comment says so in one clause.
 - **dismiss** — the code or context proves no change is needed, or it matches a skip pattern
-  below. Reply with the reason. A dismissed finding stays dismissed unless a later review
+  below. Answer with a `dismiss <reason>` line. A dismissed finding stays dismissed unless a later review
   re-raises it with new evidence on changed lines.
 - **defer** — real but outside the contract or the PR's size. The worker files at most one
   follow-up hk task per PR, in the same project and lane and related to the parent task; put the
   findings in its list.
-  For a deferred finding, the worker replies `Disposition: defer <id>`. The
+  For a deferred finding, the worker answers with a `defer hk <id>` line. The
   worker sends one `info` to the design session naming the task. Ask the design session only for a
   missing fact or a design choice. The same worker files a follow-up task for a fix that missed the
   merge; do not open a second PR or ESC it to the design session (operator decision 150).
