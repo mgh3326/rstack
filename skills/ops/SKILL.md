@@ -46,7 +46,8 @@ open; the lead never deploys or performs the live mutation.
 - **A GitHub write refused with a secondary limit** (HTTP 403 "secondary rate limit", 422 "abuse"
   or 429) is tried again at most 4 times, 1, 2, 4 and 8 minutes apart; never in a faster loop and
   never from a background loop. If the last try fails, keep the text in the report or an hk doc,
-  tell the owner lane once (a worker: one `blocked` event to its parent lane) and end the turn.
+  tell the owner lane once (a worker: one `blocked` event to its parent lane, before and after
+  READY, because the text still has to be posted) and end the turn.
   This holds for every seat that writes to GitHub: workers, design sessions and the desk
   (operator decision 561).
 - **Before ending a turn, name the signal that will wake this pane** (a pushed event,
@@ -57,7 +58,8 @@ open; the lead never deploys or performs the live mutation.
   answer to an ESC are typed into its pane as a lane event, so after READY and after each findings
   reply it ends its turn with no inbox wait, PR polling or monitoring (`wake` §Worker brief, Done);
   the background wait is not for that case. After READY is recorded, a wait timeout ends the worker's
-  turn with `info`, not `blocked`; `blocked` remains for a worker that has not reached READY. Before
+  turn with `info`, not `blocked`; `blocked` remains for a worker that has not reached READY (a
+  GitHub write refused with a secondary limit is not a wait timeout and keeps its own rule above). Before
   READY, a wait that times out twice becomes a `blocked` event to the owner lane, not a third wait.
   Wait for a busy Unity slot without an event and report it only after the brief's limit. If a review
   command cannot run on the worker's host, report it to the review tool's design lane,
