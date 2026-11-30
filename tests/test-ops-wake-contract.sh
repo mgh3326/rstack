@@ -215,7 +215,7 @@ REQUIRED = [
     ("wake", "## The loop", "worktree-push-rc81", r"Push immediately after creating the worktree: `panewire spawn` refuses an unpushed branch with rc 81 before making any hub request"),
     ("wake", "## The loop", "landing-reconciling-wait", r"While the hub reports `reconciling` it keeps ownership and sends no `SPAWN_FAILED`: wait for a terminal event; never launch another way or replay as a retry\."),
     ("wake", "## Authority", "no-credential-reads", r"\*\*No session reads credentials\.\*\* No session \(design, seat or worker\) reads, sources, copies or prints"),
-    ("wake", "## Authority", "operator-only-policy-list", r"\*\*Operator only:\*\* the list is hk:doc `policy/operator-not-a-gate` §What stays the operator's alone — real orders and moving funds"),
+    ("wake", "## Authority", "operator-only-policy-list", r"\*\*Operator only:\*\* the list is hk:doc `policy/operator-not-a-gate` §What stays the operator's alone — moving funds"),
     ("wake", "## Authority", "operator-only-reversible-goes-on", r"Nothing else waits for the operator: a reversible choice takes the recommended option, is recorded in hk with why and how to undo it, and work goes on"),
     ("wake", "## The loop", "close-after-accepted", r"The design session may close once the request is accepted and its work is recorded in hk"),
     ("wake", "## The loop", "close-receiver", r"Closing loses no event: `SPAWNED` and `SPAWN_FAILED` stay durable in the owner lane, the repo's next design session reads that lane's inbox first"),
