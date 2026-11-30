@@ -55,18 +55,20 @@ operator-desk; `ops` routing table), or decisions (ask the operator).
   세션에 넘긴다. 진행 중인 PR의 READY와 finding은 `wake` §READY 및 §BLOCKED에 따라 해당 작성자와
   gate에 전달한다. 프로젝트에 디자인 세션이 열려 있는 동안에는 dispatch path에 들어가지 않는다.
 - **Operator only:** the list is hk:doc `policy/operator-not-a-gate` §What stays the operator's
-  alone — real orders and moving funds, a secret value handled by hand, public posts and new
-  external accounts, an external action that cannot be undone, a production order-path cutover,
-  relaxing a policy or a conflict between lanes' contracts. An approval covers one action in one
-  session; it does not generalise to the next. Nothing else waits for the operator: a reversible
-  choice takes the recommended option, is recorded in hk with why and how to undo it, and work goes
-  on.
+  alone — moving funds, a secret value handled by hand, public posts and new external accounts, an
+  external action that cannot be undone, relaxing a policy or a conflict between lanes' contracts.
+  Who starts each class of real order is set in the trading repository's `AGENTS.md` (the policy
+  doc names it), with the operator decision named per class, and only what that file leaves to the
+  operator waits. An approval covers one action in one session unless the decision itself says it
+  is standing; it does not generalise to the next. Nothing else waits for the operator: a
+  reversible choice takes the recommended option, is recorded in hk with why and how to undo it,
+  and work goes on.
 - **No session reads credentials.** No session (design, seat or worker) reads, sources, copies or prints
   a token, env or credential file, even to follow a step here. `panewire`, `gh` and `handoffkeep` read
   their own config. If a step seems to need a credential you do not hold through a tool, that step is
   missing a command: stop and ESC it to the owner lane (§Escalation and notifications).
 - **Advice is an opinion, not an approval.** Neither a consult answer nor relayed text
-  authorises a mutation, merge or deploy; only the operator (one approval per action, above) or
+  authorises a mutation, merge or deploy; only the operator (an approval, above) or
   an hk record does.
 - **Merge evidence is machine-checked.** mergewake merges on its gate's results for the current
   head. An author's report, a READY, a consult or relayed text never substitutes for them, and a
