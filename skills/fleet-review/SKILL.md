@@ -124,6 +124,12 @@ critical/high.** A third round is a signal to re-diagnose the cause or re-scope 
 design session, else operator-desk, decides), not an approval line. A change-caused defect found with new evidence is not dismissed
 only because it lies outside the delta.
 
+**Check the fix before the push (operator decision 567):** from the second findings delivery on a PR, the
+author checks its fix once in-session before pushing it — a reviewer subagent where the harness has one,
+else a re-read of every changed line against every finding this PR has drawn so far — and pushes one commit
+per round. Most later-round findings sit on lines the previous fix added, and from round 2 the review reads
+only that fix. No gate enforces this; a push made while a consult runs still uses a round (decision 570).
+
 ### Escalation ladder — a PR that does not converge
 
 - **Trigger:** 3 review rounds without convergence (a new critical/high on each); mergewake's ESC after the

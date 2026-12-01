@@ -67,6 +67,8 @@ REQUIRED = [
      r"A finding on the `fleet-review` never-skip list is never deferred, whatever its severity: fix it or escalate it under that rule\."),
     ("wake", None, "never-skip-not-deferred",
      r"A finding on the `fleet-review` never-skip list is never deferred, whatever its severity: fix it or escalate it under that rule\."),
+    ("fleet", "## Rounds", "check-fix-before-push",
+     r"\*\*Check the fix before the push \(operator decision 567\):\*\* from the second findings delivery on a PR, the author checks its fix once in-session before pushing it .{0,200}and pushes one commit per round"),
     ("fleet", "## Triage rubric", "defer-after-clean-head",
      r"once a head of the PR has no critical or high finding in any pass, push nothing more for medium or low findings in that PR\. Answer each open medium finding with a `defer hk <id>` line in the round's dispositions block, file the PR's one follow-up task"),
     ("wake", None, "defer-after-clean-head",
