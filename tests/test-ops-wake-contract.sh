@@ -130,7 +130,7 @@ REQUIRED = [
     # hk 5110 (operator decisions 388, 387): work survives a session's end.
     ("wake", "## Rules", "worker-commit-and-push-every-unit", r"Commit at each verified unit, before a long-running command and before ending a turn, and push after every commit; the commit message says what is done and what comes next \(it is what a successor reads\)"),
     ("wake", "## Rules", "worker-catch-up-merge-not-rebase", r"Catch up with `git merge origin/main`; never rebase or force-push\."),
-    ("wake", "## Rules", "worker-catch-up-resolve-toward-main", r"In that merge, resolve each conflict toward main's lines; a change your PR needs to main's code goes in a separate plain commit after the merge, pushed together with the merge \(mergewake holds a merge that drops or edits main's lines as `base_change_dropped`\)"),
+    ("wake", "## Rules", "worker-catch-up-resolve-toward-main", r"In that merge, resolve each conflict toward main's lines; a change your PR needs to main's code goes in a separate plain commit after the merge, pushed together with the merge \(mergewake holds the PR as `base_change_dropped` when the merge's own result loses a line main added\)"),
     ("wake", "## Rules", "worker-no-draft-pr-opens-at-ready", r"No Draft PR: the PR opens once, at READY, because a draft adds a state to undo \(`gh pr ready`\) while a pushed branch lets a successor continue without changing mergewake or CI\."),
     ("wake", "## BLOCKED", "successor-continues-from-pushed-branch", r"A successor continues from the pushed branch: its brief names the branch and the last pushed commit, names no host, and lists what is not in git \(the job dir's report draft, evidence folders, a Unity Library, a run token\) as rebuilt or fetched; work after the last push is redone"),
     ("wake", "## BLOCKED", "successor-spec-spawn", r"The successor is a spec spawn: instead of `-c`, pass `--checkout-origin <repo URL> --checkout-ref refs/heads/<branch> --checkout-commit <last pushed sha> --parent-job <parent job> --host auto`"),
@@ -142,7 +142,7 @@ REQUIRED = [
     # Merge gate additions.
     ("wake", "## Merge gate", "reviewer-family", r"mergewake picks the reviewer from `--author-family` and records `same_family` on each pass"),
     ("wake", "## Merge gate", "base-freshness", r"\*\*Base freshness:\*\* `git merge-base --is-ancestor origin/<base> \"\$H\"`"),
-    ("wake", "## Merge gate", "merge-gate-base-drops", r"\*\*Base drops:\*\* mergewake holds a PR as `base_change_dropped:<n>` when the head no longer carries, verbatim, a line that base commits brought in through a merge\. An intentional change to such a line belongs in a regular commit after the merge, not in the merge resolution \(§Worker brief Rules\)"),
+    ("wake", "## Merge gate", "merge-gate-base-drops", r"\*\*Base drops:\*\* mergewake holds a PR as `base_change_dropped:<n>` when a catch-up merge's own result loses a line that main added \(main's side of the merge has it, the merge tree does not\) and the PR head does not carry that line verbatim\. An intentional change to such a line belongs in a regular commit after the merge, not in the merge resolution \(§Worker brief Rules\)"),
     ("wake", "## Merge gate", "merge-not-rebase", r"never rebase or force-push a pushed branch"),
     ("wake", "## Merge gate", "leak-scan-not-enforced", r"\*\*Public repo leak scan:\*\* not enforced by mergewake \(hk 2793\)"),
     ("wake", "## Merge gate", "leak-scan-notify-lane-only", r"One lane name is allowed: the opening session's own lane in a `Mergewake-Notify-Lane` trailer"),
