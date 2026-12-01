@@ -70,9 +70,9 @@ Severity decides blocking. Disposition is what you do about it.
   still counts, but it is not the default.
 - **fix** — a plausible correctness, security, privacy, data-loss, auth, idempotency, race or
   shipped-behavior defect inside the contract. Fix it and answer with a `fixed <sha>` line: the round's comment names a test that fails on the previous reviewed head and passes on the new one, and claims only what that test shows; where no test can be written (a document line, a build file) the comment says so in one clause.
-- **dismiss** — the code or context proves no change is needed, or it matches a skip pattern
-  below. Answer with a `dismiss <reason>` line. A dismissed finding stays dismissed unless a later review
-  re-raises it with new evidence on changed lines.
+ - **dismiss** — the code or context proves no change is needed, or it matches a skip pattern
+   below. Answer with a `r<thread> dismiss <evidence>` line. A dismissed finding stays dismissed unless a later review
+   re-raises it with new evidence on changed lines.
 - **defer** — real but outside the contract or the PR's size. The worker files at most one
   follow-up hk task per PR, in the same project and lane and related to the parent task; put the
   findings in its list.
@@ -127,8 +127,7 @@ only because it lies outside the delta.
 **Check the fix before the push (operator decision 567):** from the second findings delivery on a PR, the
 author checks its fix once in-session before pushing it — a reviewer subagent where the harness has one,
 else a re-read of every changed line against every finding this PR has drawn so far — and pushes one commit
-per round. Most later-round findings sit on lines the previous fix added, and from round 2 the review reads
-only that fix. No gate enforces this; a push made while a consult runs still uses a round (decision 570).
+ per round. Most later-round findings sit on lines the previous fix added, and a later round reads only the open findings, the fix delta and its impact paths (the later-round scope above). No gate enforces this; a push made while a consult runs still uses a round (decision 570).
 
 ### Escalation ladder — a PR that does not converge
 

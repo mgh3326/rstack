@@ -68,7 +68,9 @@ REQUIRED = [
     ("wake", None, "never-skip-not-deferred",
      r"A finding on the `fleet-review` never-skip list is never deferred, whatever its severity: fix it or escalate it under that rule\."),
     ("fleet", "## Rounds", "check-fix-before-push",
-     r"\*\*Check the fix before the push \(operator decision 567\):\*\* from the second findings delivery on a PR, the author checks its fix once in-session before pushing it .{0,200}and pushes one commit per round"),
+     r"\*\*Check the fix before the push \(operator decision 567\):\*\* from the second findings delivery on a PR, the author checks its fix once in-session before pushing it — a reviewer subagent where the harness has one, else a re-read of every changed line against every finding this PR has drawn so far — and pushes one commit per round"),
+    ("fleet", "## Rounds", "push-during-consult-uses-round",
+     r"a push made while a consult runs still uses a round \(decision 570\)"),
     ("fleet", "## Triage rubric", "defer-after-clean-head",
      r"once a head of the PR has no critical or high finding in any pass, push nothing more for medium or low findings in that PR\. Answer each open medium finding with a `defer hk <id>` line in the round's dispositions block, file the PR's one follow-up task"),
     ("wake", None, "defer-after-clean-head",
@@ -123,6 +125,7 @@ FORBIDDEN = [
     # hk 5895 (operator decision 462): the reference-only wording stays gone.
     ("fleet", "same-family-reference-only", r"(?i)same-family passes are reference-only", "\nreviewer independence (same-family passes are reference-only)\n"),
     ("fleet", "independence-relief-wording", r"While this relief stands", "\nWhile this relief stands, a same-family pass counts.\n"),
+    ("fleet", "routing-prefers-other-family", r"Routing prefers a reviewer from a family other than every material author family", "\nRouting prefers a reviewer from a family other than every material author family.\n"),
     # decision 223 / hk 2788 and hk 3294: the temporary rules whose end tasks are closed.
     ("wake", "cutover-marker-removed", r"Temporary \(operator-desk 2026-11-03, hk 2788\)", "\n*Temporary (operator-desk 2026-11-03, hk 2788): ends when the hk 2788 slice 5 cutover ships (hk 2788).*\n"),
     # T2 (hk state names): desk and decision-request use the current names only.
