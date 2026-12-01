@@ -44,19 +44,36 @@ if [[ $rc -eq 1 && -z "$out" ]]; then ok "rc 1 and no output without a skill cha
 rc=0; "$bin" nope HEAD --repo "$r" >/dev/null 2>&1 || rc=$?
 if [[ $rc -eq 2 ]]; then ok "rc 2 on a bad revision"; else bad "bad revision" "rc $rc"; fi
 
-# B: deleting a whole section names the removed heading.
+# B: deleting a whole section names the removed heading and no neighbour: the
+# deleted blank line above "## Merge gate" sits in "The loop", and a blank old-side
+# line must not attribute the section above.
 b_before=$(g rev-parse HEAD)
 python3 - "$r/skills/wake/SKILL.md" <<'EOF'
 import sys
 p = sys.argv[1]
 text = open(p).read()
-text = text.replace('## Merge gate\n\ngate text\n\n', '')
+text = text.replace('\n## Merge gate\n\ngate text\n\n', '', 1)
 open(p, 'w').write(text)
 EOF
 g add -A && g commit -qm "drop merge gate"
 b_after=$(g rev-parse HEAD)
 rc=0; out=$("$bin" "$b_before" "$b_after" --repo "$r") || rc=$?
-if [[ $rc -eq 0 && "$out" == *"Merge gate (removed)"* ]]; then ok "deleted section names the removed heading"; else bad "removed section" "rc $rc out '$out'"; fi
+if [[ $rc -eq 0 && "$out" == *"Merge gate (removed)"* && "$out" != *"The loop"* ]]; then ok "deleted section names the removed heading only"; else bad "removed section" "rc $rc out '$out'"; fi
+
+# D: a mixed hunk that removes a whole section and adds a line in its place still
+# names the removed heading.
+d_before=$(g rev-parse HEAD)
+python3 - "$r/skills/wake/SKILL.md" <<'EOF'
+import sys
+p = sys.argv[1]
+text = open(p).read()
+text = text.replace('## The loop\n\nstep one, without --wait\n', 'loop notes inline\n', 1)
+open(p, 'w').write(text)
+EOF
+g add -A && g commit -qm "fold the loop"
+d_after=$(g rev-parse HEAD)
+rc=0; out=$("$bin" "$d_before" "$d_after" --repo "$r") || rc=$?
+if [[ $rc -eq 0 && "$out" == *"The loop (removed)"* ]]; then ok "mixed hunk names the removed section"; else bad "mixed hunk removed section" "rc $rc out '$out'"; fi
 
 # C: a vendored skill listed in INSTALL counts; one outside it is ignored.
 mkdir -p "$r/third_party/pstack/skills/vlisted" "$r/third_party/pstack/skills/vunlisted"
