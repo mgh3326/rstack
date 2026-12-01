@@ -4,10 +4,17 @@
 Usage: bin/rollout-notice FROM TO [--repo DIR]
 
 FROM and TO are git revisions (the previously installed head and the new one).
-Only first-party skills (skills/<name>/...) count. For each changed file the notice
-names the markdown headings whose sections contain a changed line (in the TO version);
-a new file says "new file" and a removed one "removed". The line ends with the action: call the
-skill again before its next use, because a session keeps the text it loaded.
+First-party skills (skills/<name>/...) and installed vendored skills
+(third_party/pstack/skills/<name>/... for <name> listed in
+third_party/pstack/INSTALL at TO) count; any other vendored skill is ignored.
+For each changed file the notice names the markdown headings whose sections contain
+a changed line: hunks with new-side lines map onto the TO version's headings, while a
+pure-deletion hunk maps its old-side range onto the FROM version's headings and a heading
+gone from the TO version prints as "<heading> (removed)"; a new file says "new file" and
+a removed one "removed". A skill whose SKILL.md was removed stays in the changed part, is
+left out of the call list, and gains a "<name> removed: stop using it" segment. The line
+ends with the action: call the remaining skills again before their next use, because a
+session keeps the text it loaded.
 
 Exit: 0 printed a notice; 1 no skill file changed in the range (send nothing); 2 error.
 """
@@ -55,18 +62,47 @@ def section_of(heads, line):
     return name or '(top)'
 
 
-def changed_lines(repo, rev_from, rev_to, path):
-    """Line numbers on the TO side that the diff touches."""
+def installed_vendored(repo, rev_to):
+    """Names listed in third_party/pstack/INSTALL at TO (empty set when missing)."""
+    result = subprocess.run(['git', '-C', repo, 'show', f'{rev_to}:third_party/pstack/INSTALL'],
+                            capture_output=True, text=True)
+    if result.returncode != 0:
+        return set()
+    names = set()
+    for line in result.stdout.splitlines():
+        name = line.strip()
+        if name and not name.startswith('#'):
+            names.add(name)
+    return names
+
+
+def sections_for_modified(repo, rev_from, rev_to, path):
+    """Headings covering the diff hunks: TO side, except pure deletions use the FROM side."""
+    from_heads = headings(git(repo, 'show', f'{rev_from}:{path}'))
+    to_heads = headings(git(repo, 'show', f'{rev_to}:{path}'))
+    to_set = {text for _, text in to_heads}
     diff = git(repo, 'diff', '-U0', '--no-color', rev_from, rev_to, '--', path)
-    lines = []
+    seen = []
     for row in diff.splitlines():
         match = HUNK.match(row)
         if not match:
             continue
-        start, count = int(match.group(3)), int(match.group(4) or '1')
-        # A pure deletion has count 0 at the position after which lines were removed.
-        lines.extend(range(start, start + count) if count else [max(start, 1)])
-    return lines
+        old_start = int(match.group(1))
+        old_count = int(match.group(2)) if match.group(2) is not None else 1
+        new_start = int(match.group(3))
+        new_count = int(match.group(4)) if match.group(4) is not None else 1
+        if new_count == 0:
+            for line in range(old_start, old_start + old_count):
+                name = section_of(from_heads, line)
+                label = f'{name} (removed)' if name != '(top)' and name not in to_set else name
+                if label not in seen:
+                    seen.append(label)
+        else:
+            for line in range(new_start, new_start + new_count):
+                name = section_of(to_heads, line)
+                if name not in seen:
+                    seen.append(name)
+    return seen
 
 
 def main():
@@ -78,30 +114,39 @@ def main():
 
     short_from = git(args.repo, 'rev-parse', '--short', args.rev_from).strip()
     short_to = git(args.repo, 'rev-parse', '--short', args.rev_to).strip()
-    status = git(args.repo, 'diff', '--name-status', '--no-renames', args.rev_from, args.rev_to, '--', 'skills/')
+    status = git(args.repo, 'diff', '--name-status', '--no-renames', args.rev_from, args.rev_to, '--',
+                 'skills/', 'third_party/pstack/skills/')
+    allowed = installed_vendored(args.repo, args.rev_to)
 
     by_skill = {}
+    removed = set()
     for row in status.splitlines():
         code, path = row.split('\t', 1)
         parts = path.split('/')
-        if len(parts) < 3:
+        if parts[0] == 'skills':
+            if len(parts) < 3:
+                continue
+            skill, rel = parts[1], '/'.join(parts[2:])
+        elif parts[:3] == ['third_party', 'pstack', 'skills']:
+            if len(parts) < 5:
+                continue
+            skill, rel = parts[3], '/'.join(parts[4:])
+            if skill not in allowed:
+                continue
+        else:
             continue
-        skill, rel = parts[1], '/'.join(parts[2:])
         if not rel.endswith('.md'):
             sections = []
         elif code == 'D':
             sections = ['removed']
+            if rel == 'SKILL.md':
+                removed.add(skill)
         elif code == 'A':
             sections = ['new file']
         else:
-            heads = headings(git(args.repo, 'show', f'{args.rev_to}:{path}'))
-            seen = []
-            for line in changed_lines(args.repo, args.rev_from, args.rev_to, path):
-                name = section_of(heads, line)
-                if name not in seen:
-                    seen.append(name)
-            sections = seen
+            sections = sections_for_modified(args.repo, args.rev_from, args.rev_to, path)
         by_skill.setdefault(skill, []).append((rel, sections))
+    removed &= set(by_skill)
 
     if not by_skill:
         print(f'rollout-notice: no skill change in {short_from}..{short_to}', file=sys.stderr)
@@ -113,9 +158,13 @@ def main():
         for rel, sections in sorted(by_skill[skill]):
             files.append(f'{rel}: {", ".join(sections)}' if sections else rel)
         parts.append(f'{skill} ({" | ".join(files)})')
-    names = ', '.join(sorted(by_skill))
-    print(f'[rstack] ROLLOUT {short_from}..{short_to} | changed: {"; ".join(parts)} | '
-          f'call Skill {names} again before its next use; the text you loaded is older')
+    names = ', '.join(sorted(set(by_skill) - removed))
+    line = f'[rstack] ROLLOUT {short_from}..{short_to} | changed: {"; ".join(parts)}'
+    if names:
+        line += f' | call Skill {names} again before its next use; the text you loaded is older'
+    for skill in sorted(removed):
+        line += f' | {skill} removed: stop using it'
+    print(line)
 
 
 if __name__ == '__main__':

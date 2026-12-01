@@ -30,7 +30,7 @@ ok() { echo "PASS $1"; }
 bad() { echo "FAIL $1: $2"; fails=$((fails + 1)); }
 
 out=$("$bin" "$base" "$head" --repo "$r") || bad "rc 0 on a skill change" "rc $?"
-want="[rstack] ROLLOUT ${base:0:7}..${head:0:7} | changed: ops (SKILL.md: removed); wake (SKILL.md: The loop | references/spawn.md: new file) | call Skill ops, wake again before its next use; the text you loaded is older"
+want="[rstack] ROLLOUT ${base:0:7}..${head:0:7} | changed: ops (SKILL.md: removed); wake (SKILL.md: The loop | references/spawn.md: new file) | call Skill wake again before its next use; the text you loaded is older | ops removed: stop using it"
 if [[ "$out" == "$want" ]]; then ok "notice names skills, files and sections"; else bad "notice" "got: $out"; fi
 case "$out" in *"Merge gate"*|*"not a heading"*|*docs*) bad "only changed sections" "$out" ;; *) ok "unchanged sections and non-skill files left out" ;; esac
 
@@ -43,6 +43,38 @@ if [[ $rc -eq 1 && -z "$out" ]]; then ok "rc 1 and no output without a skill cha
 # Bad revision: rc 2.
 rc=0; "$bin" nope HEAD --repo "$r" >/dev/null 2>&1 || rc=$?
 if [[ $rc -eq 2 ]]; then ok "rc 2 on a bad revision"; else bad "bad revision" "rc $rc"; fi
+
+# B: deleting a whole section names the removed heading.
+b_before=$(g rev-parse HEAD)
+python3 - "$r/skills/wake/SKILL.md" <<'EOF'
+import sys
+p = sys.argv[1]
+text = open(p).read()
+text = text.replace('## Merge gate\n\ngate text\n\n', '')
+open(p, 'w').write(text)
+EOF
+g add -A && g commit -qm "drop merge gate"
+b_after=$(g rev-parse HEAD)
+rc=0; out=$("$bin" "$b_before" "$b_after" --repo "$r") || rc=$?
+if [[ $rc -eq 0 && "$out" == *"Merge gate (removed)"* ]]; then ok "deleted section names the removed heading"; else bad "removed section" "rc $rc out '$out'"; fi
+
+# C: a vendored skill listed in INSTALL counts; one outside it is ignored.
+mkdir -p "$r/third_party/pstack/skills/vlisted" "$r/third_party/pstack/skills/vunlisted"
+printf '# listed\n' > "$r/third_party/pstack/skills/vlisted/SKILL.md"
+printf '# unlisted\n' > "$r/third_party/pstack/skills/vunlisted/SKILL.md"
+printf '# comment\n\nvlisted\n' > "$r/third_party/pstack/INSTALL"
+g add -A && g commit -qm "vendored fixture"
+v_base=$(g rev-parse HEAD)
+printf '# listed\n\nmore\n' > "$r/third_party/pstack/skills/vlisted/SKILL.md"
+g add -A && g commit -qm "change listed vendored skill"
+v_head=$(g rev-parse HEAD)
+rc=0; out=$("$bin" "$v_base" "$v_head" --repo "$r") || rc=$?
+if [[ $rc -eq 0 && "$out" == *"vlisted"* ]]; then ok "installed vendored skill is named"; else bad "vendored installed" "rc $rc out '$out'"; fi
+u_base=$(g rev-parse HEAD)
+printf '# unlisted\n\nmore\n' > "$r/third_party/pstack/skills/vunlisted/SKILL.md"
+g add -A && g commit -qm "change unlisted vendored skill"
+rc=0; out=$("$bin" "$u_base" HEAD --repo "$r" 2>/dev/null) || rc=$?
+if [[ $rc -eq 1 && -z "$out" ]]; then ok "vendored skill outside INSTALL is ignored"; else bad "vendored unlisted" "rc $rc out '$out'"; fi
 
 [[ $fails -eq 0 ]] || { echo "$fails failure(s)"; exit 1; }
 echo "all rollout-notice checks passed"
