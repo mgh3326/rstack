@@ -206,6 +206,35 @@ class SymlinkedRoot(unittest.TestCase):
         self.assertEqual(self.run_install(executor=False).stdout, '')
         self.assert_all_links_stable()
 
+    def test_upgrade_from_links_written_by_the_previous_installer(self):
+        # The field state at adoption: links written by the previous installer (physical root, no
+        # RSTACK_ROOT) in a real directory, then the directory is renamed and the link switched.
+        env = {**os.environ, 'HOME': str(self.home)}
+        env.pop('RSTACK_ROOT', None)
+        env.pop('PANEWIRE_ARTIFACT_DIR', None)
+        r = subprocess.run(['python3', str(self.stable.resolve() / 'scripts/install-skills.py')],
+                           env=env, text=True, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.stable.rename(self.stable.with_name('rstack.legacy'))
+        for v in 'ABA':
+            self.switch(v)
+            self.run_install()
+        self.assert_all_links_stable()
+
+    def test_dotdot_target_that_resolves_outside_is_not_owned(self):
+        # '<stable>/../rstack/skills/zzz' normalizes under the stable path but resolves through the
+        # switched link into a foreign sibling directory. It must be neither pruned nor rewritten.
+        self.stable.rename(self.stable.with_name('rstack.legacy'))
+        self.switch('A')
+        foreign = self.versions / 'rstack/skills/zzz'
+        foreign.mkdir(parents=True)
+        link = self.home / '.claude/skills/zzz'
+        link.parent.mkdir(parents=True)
+        link.symlink_to(f'{self.stable}/../rstack/skills/zzz', target_is_directory=True)
+        self.run_install()
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(os.readlink(link), f'{self.stable}/../rstack/skills/zzz')
+
     def test_foreign_link_still_refused_through_the_link(self):
         self.stable.rename(self.stable.with_name('rstack.legacy'))
         self.switch('A')

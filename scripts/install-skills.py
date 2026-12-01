@@ -17,18 +17,24 @@ def within(path, root):
     return path == root or root in path.parents
 
 def text(link):
-    # The link's own target text, made absolute; not resolved, so a switched version does not change it.
-    return Path(os.path.normpath(link.parent / os.readlink(link)))
+    # The link's own target text when it is spelled the way this installer writes it: absolute and
+    # without '..'. Not resolved, so a switched version does not change it. Any other spelling is
+    # None and is judged only by where it resolves ('..' is applied after directory symlinks).
+    target = os.readlink(link)
+    if not os.path.isabs(target) or '..' in Path(target).parts:
+        return None
+    return Path(target)
 
 def owned(link):
-    return within(text(link), ROOT) or within(link.resolve(), PHYS)
+    t = text(link)
+    return (t is not None and within(t, ROOT)) or within(link.resolve(), PHYS)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--force', action='store_true')
     args = parser.parse_args()
-    if not ROOT.is_absolute() or ROOT.resolve() != PHYS:
+    if not ROOT.is_absolute() or '..' in ROOT.parts or ROOT.resolve() != PHYS:
         parser.error(f'install root {ROOT} does not name this checkout {PHYS}')
     home = Path.home().resolve()
     roots ={home / r for h in MANIFEST['harnesses'].values() for r in h['scan_dirs']}
