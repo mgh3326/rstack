@@ -25,9 +25,35 @@ def text(link):
         return None
     return Path(target)
 
+# The only directories whose entries this installer links to.
+EMIT_DIRS = ('skills', 'third_party/pstack/skills', 'bin')
+
+def emitted(t, base, phys):
+    # t is exactly a path the installer emits under base (one name inside an emit directory), and
+    # that directory has no symlinked component inside phys, so the text cannot escape the checkout.
+    for d in EMIT_DIRS:
+        if t.parent == base / d and (phys / d).resolve() == phys / d:
+            return True
+    return False
+
+def prior_export(t):
+    # A link the previous installer wrote with the physical path of another exported release in the
+    # same versions store (panewire hk 7709 layout: <store>/versions/<head>). Recognised only inside
+    # that store, only for an rstack export, and only at a path the installer emits.
+    store = PHYS.parent
+    if store.name != 'versions' or t is None or not within(t, store) or t == store:
+        return False
+    export = store / t.relative_to(store).parts[0]
+    if export == PHYS or export.is_symlink():
+        return False
+    if not ((export / 'install/sets.json').is_file() and (export / 'scripts/install-skills.py').is_file()):
+        return False
+    return emitted(t, export, export)
+
 def owned(link):
     t = text(link)
-    return (t is not None and within(t, ROOT)) or within(link.resolve(), PHYS)
+    return ((t is not None and emitted(t, ROOT, PHYS)) or within(link.resolve(), PHYS)
+            or prior_export(t))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

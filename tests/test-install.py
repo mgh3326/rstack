@@ -221,6 +221,42 @@ class SymlinkedRoot(unittest.TestCase):
             self.run_install()
         self.assert_all_links_stable()
 
+    def test_upgrade_from_links_to_a_prior_export(self):
+        # Links the previous installer would write through a switched link: the physical path of
+        # export B (incl. bin/newtool). After the switch to C and then A they are migrated or pruned.
+        self.stable.rename(self.stable.with_name('rstack.legacy'))
+        self.switch('B')
+        env = {**os.environ, 'HOME': str(self.home)}
+        env.pop('RSTACK_ROOT', None)
+        env.pop('PANEWIRE_ARTIFACT_DIR', None)
+        r = subprocess.run(['python3', str(self.versions / 'B/scripts/install-skills.py')],
+                           env=env, text=True, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        newtool = self.home / '.local/bin/newtool'
+        self.assertTrue(os.readlink(newtool).startswith(str(self.versions.resolve() / 'B')))
+        self.switch('C')
+        self.run_install()
+        self.assert_all_links_stable()
+        self.switch('A')
+        self.run_install()
+        self.assertFalse(newtool.is_symlink())
+        self.assert_all_links_stable()
+
+    def test_text_through_a_symlinked_component_is_not_owned(self):
+        # ROOT/retired is a symlink out of the checkout; a link to ROOT/retired/skill is textually under
+        # ROOT but is not a path the installer emits, so it is neither pruned nor rewritten.
+        self.stable.rename(self.stable.with_name('rstack.legacy'))
+        outside = Path(self.tmp.name) / 'outside/skill'
+        outside.mkdir(parents=True)
+        (self.versions / 'A/retired').symlink_to(outside.parent, target_is_directory=True)
+        self.switch('A')
+        link = self.home / '.claude/skills/qqq'
+        link.parent.mkdir(parents=True)
+        link.symlink_to(f'{self.stable}/retired/skill', target_is_directory=True)
+        self.run_install()
+        self.assertTrue(link.is_symlink(), 'pruned a link through a symlinked component')
+        self.assertEqual(os.readlink(link), f'{self.stable}/retired/skill')
+
     def test_dotdot_target_that_resolves_outside_is_not_owned(self):
         # '<stable>/../rstack/skills/zzz' normalizes under the stable path but resolves through the
         # switched link into a foreign sibling directory. It must be neither pruned nor rewritten.
