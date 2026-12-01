@@ -6,20 +6,33 @@ import os
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parent.parent
-MANIFEST = json.loads((ROOT / 'install/sets.json').read_text())
+# PHYS is the checkout on disk. ROOT is the path the installer was invoked through (install.sh passes
+# PANEWIRE_ARTIFACT_DIR or its logical directory): links are written with ROOT, so a ~/.agents/rstack
+# that is a symlink switched between versions keeps every link valid and owned (hk 7811).
+PHYS = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get('RSTACK_ROOT') or PHYS)
+MANIFEST = json.loads((PHYS / 'install/sets.json').read_text())
 
 def within(path, root):
     return path == root or root in path.parents
+
+def text(link):
+    # The link's own target text, made absolute; not resolved, so a switched version does not change it.
+    return Path(os.path.normpath(link.parent / os.readlink(link)))
+
+def owned(link):
+    return within(text(link), ROOT) or within(link.resolve(), PHYS)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--force', action='store_true')
     args = parser.parse_args()
+    if not ROOT.is_absolute() or ROOT.resolve() != PHYS:
+        parser.error(f'install root {ROOT} does not name this checkout {PHYS}')
     home = Path.home().resolve()
     roots ={home / r for h in MANIFEST['harnesses'].values() for r in h['scan_dirs']}
-    if any(within(ROOT, r.resolve()) for r in roots):
+    if any(within(PHYS, r.resolve()) or within(ROOT, r) for r in roots):
         parser.error('rstack checkout must be outside every scanned skill root')
     allow = {n for n in (ROOT / 'third_party/pstack/INSTALL').read_text().splitlines()
              if n and not n.startswith('#')}
@@ -45,18 +58,16 @@ def main():
         for link in directory.iterdir():
             if not link.is_symlink():
                 continue
-            old = link.resolve()
-            if within(old, ROOT) and link not in desired:
+            if owned(link) and link not in desired:
                 removals.append(link)
     # Preflight the whole plan before writing anything.
     for link, source in desired.items():
         if link in removals:
             continue
         if link.is_symlink():
-            old = link.resolve()
-            if old == source:
+            if text(link) == source:
                 continue
-            if not within(old, ROOT):
+            if not owned(link):
                 print(f'{link}: old target {os.readlink(link)}', file=sys.stderr)
                 if not args.force:
                     parser.error('foreign symlink refused; use --force to replace it')
@@ -67,7 +78,7 @@ def main():
         if not args.dry_run:
             link.unlink()
     for link, source in sorted(desired.items()):
-        if link.is_symlink() and link.resolve() == source:
+        if link.is_symlink() and text(link) == source:
             continue
         print(f'link {link} -> {source}')
         if not args.dry_run:

@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -120,6 +121,108 @@ class Install(unittest.TestCase):
         (excluded / 'SKILL.md').write_text('---\nname: arena\n---\n')
         r = subprocess.run([str(ROOT / 'scripts/check-harness-skills.sh')], env={**os.environ, 'HOME': str(self.home)}, capture_output=True)
         self.assertNotEqual(r.returncode, 0)
+
+class SymlinkedRoot(unittest.TestCase):
+    """hk 7811 (consult 7709, verdict B): the panewire executor switches ~/.agents/rstack between
+    exported versions by symlink. Links must be written and owned through that stable path, so the
+    real dir -> A -> B (adds bin/newtool) -> C -> B -> A sequence exits 0 at every step."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        base = Path(self.tmp.name)
+        self.home = base / 'home'
+        self.stable = self.home / '.agents/rstack'
+        self.versions = base / 'store/versions'
+        ignore = shutil.ignore_patterns('.git', '__pycache__')
+        for v in 'ABC':
+            shutil.copytree(ROOT, self.versions / v, ignore=ignore, symlinks=True)
+        for v in 'BC':
+            tool = self.versions / v / 'bin/newtool'
+            tool.write_text('#!/bin/sh\n')
+            tool.chmod(0o755)
+        self.stable.parent.mkdir(parents=True)
+        shutil.copytree(self.versions / 'A', self.stable, symlinks=True)
+
+    def switch(self, version):
+        tmp = self.stable.with_name('rstack.next')
+        tmp.symlink_to(self.versions / version, target_is_directory=True)
+        os.replace(tmp, self.stable)
+
+    def run_install(self, *, executor=True, artifact_dir=None, ok=True):
+        env = {**os.environ, 'HOME': str(self.home)}
+        env.pop('PANEWIRE_ARTIFACT_DIR', None)
+        env.pop('RSTACK_ROOT', None)
+        cwd = None
+        if executor:
+            # The executor runs the hook with cwd at the physical version, a stale PWD and the stable path.
+            cwd = self.stable.resolve()
+            env['PWD'] = '/nonexistent/stale'
+            env['PANEWIRE_ARTIFACT_DIR'] = str(artifact_dir or self.stable)
+        r = subprocess.run(['sh', str(self.stable / 'install.sh')], env=env, cwd=cwd, text=True, capture_output=True)
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        return r
+
+    def links(self):
+        out = {}
+        for h in M['harnesses'].values():
+            d = self.home / h['install_dir']
+            for link in d.iterdir():
+                out[link] = os.readlink(link)
+        bin_dir = self.home / '.local/bin'
+        if bin_dir.is_dir():
+            for link in bin_dir.iterdir():
+                if link.is_symlink():
+                    out[link] = os.readlink(link)
+        return out
+
+    def assert_all_links_stable(self):
+        links = self.links()
+        self.assertTrue(links)
+        for link, target in links.items():
+            self.assertTrue(target.startswith(str(self.stable) + os.sep), f'{link} -> {target}')
+
+    def test_switch_sequence(self):
+        self.run_install(executor=False)
+        self.assert_all_links_stable()
+        real = self.stable.with_name('rstack.legacy')
+        self.stable.rename(real)
+        self.switch('A')
+        self.assertEqual(self.run_install().stdout, '')
+        self.switch('B')
+        r = self.run_install()
+        newtool = self.home / '.local/bin/newtool'
+        self.assertEqual(os.readlink(newtool), str(self.stable / 'bin/newtool'), r.stdout)
+        self.switch('C')
+        self.assertEqual(self.run_install().stdout, '')
+        self.switch('B')
+        self.assertEqual(self.run_install().stdout, '')
+        self.switch('A')
+        r = self.run_install()
+        self.assertIn('prune', r.stdout)
+        self.assertFalse(newtool.is_symlink())
+        self.assert_all_links_stable()
+        # A hand run through the link writes the same stable text.
+        self.assertEqual(self.run_install(executor=False).stdout, '')
+        self.assert_all_links_stable()
+
+    def test_foreign_link_still_refused_through_the_link(self):
+        self.stable.rename(self.stable.with_name('rstack.legacy'))
+        self.switch('A')
+        desk = self.home / '.claude/skills/desk'
+        desk.parent.mkdir(parents=True)
+        desk.symlink_to('/foreign/missing')
+        r = self.run_install(ok=False)
+        self.assertIn('foreign symlink refused', r.stderr)
+        self.assertEqual(os.readlink(desk), '/foreign/missing')
+
+    def test_artifact_dir_must_name_this_checkout(self):
+        self.stable.rename(self.stable.with_name('rstack.legacy'))
+        self.switch('A')
+        r = self.run_install(artifact_dir=self.versions / 'B', ok=False)
+        self.assertIn('does not name this checkout', r.stderr)
+        self.assertFalse((self.home / '.claude').exists())
+
 
 if __name__ == '__main__':
     unittest.main()
