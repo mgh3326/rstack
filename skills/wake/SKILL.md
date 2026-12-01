@@ -398,6 +398,9 @@ All must hold for head `$H`:
   `base_stale` and, when acting, updates its branch itself. A worker catches up with
   `git merge origin/<base>` (or GitHub *Update branch*), and never rebase or force-push a pushed branch.
   hk 2788 slice 5 may remove this check.
+- **Base drops:** mergewake holds a PR as `base_change_dropped:<n>` when the head no longer carries,
+  verbatim, a line that base commits brought in through a merge. An intentional change to such a line belongs
+  in a regular commit after the merge, not in the merge resolution (§Worker brief Rules).
 - An automated reviewer's state (CodeRabbit `reviewDecision`, pending or rate-limited runs) is
   not a gate. Do not push only to satisfy one, and do not re-trigger it.
 - A PR that needs a rollout carries its runbook (rollout, verification, rollback) in the PR body;
@@ -661,7 +664,7 @@ When the Acceptance list is met and checked, stop and report. Do not add feature
 ## Rules
 - Follow hk:doc `policy/operator-facing-korean`: operator-facing text is Korean; identifiers, code and commands stay as they are; English-only text gets a stored Korean translation.
 - Small PR. No direct merge. Run only the tests for what you changed; full suites belong to CI.
-- Commit at each verified unit, before a long-running command and before ending a turn, and push after every commit; the commit message says what is done and what comes next (it is what a successor reads). Catch up with `git merge origin/main`; never rebase or force-push. No Draft PR: the PR opens once, at READY, because a draft adds a state to undo (`gh pr ready`) while a pushed branch lets a successor continue without changing mergewake or CI.
+- Commit at each verified unit, before a long-running command and before ending a turn, and push after every commit; the commit message says what is done and what comes next (it is what a successor reads). Catch up with `git merge origin/main`; never rebase or force-push. In that merge, resolve each conflict toward main's lines; a change your PR needs to main's code goes in a separate plain commit after the merge, pushed together with the merge (mergewake holds a merge that drops or edits main's lines as `base_change_dropped`). No Draft PR: the PR opens once, at READY, because a draft adds a state to undo (`gh pr ready`) while a pushed branch lets a successor continue without changing mergewake or CI.
 - The PR body (required) ends with these trailers, each on its own line, exactly once;
   repeating them in commits is optional. mergewake reads the PR body first and then only the
   head commit (mergewake `prTask`, `internal/pipeline/deliver.go`), so a merge commit on the
