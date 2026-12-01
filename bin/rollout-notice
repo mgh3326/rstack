@@ -8,9 +8,9 @@ First-party skills (skills/<name>/...) and installed vendored skills
 (third_party/pstack/skills/<name>/... for <name> listed in
 third_party/pstack/INSTALL at TO) count; any other vendored skill is ignored.
 For each changed file the notice names the markdown headings whose sections contain
-a changed line: hunks with new-side lines map onto the TO version's headings, while a
-pure-deletion hunk maps its old-side range onto the FROM version's headings and a heading
-gone from the TO version prints as "<heading> (removed)"; a new file says "new file" and
+a changed line: each hunk's new-side lines map onto the TO version's headings and its
+non-blank old-side lines onto the FROM version's headings, and a FROM heading gone from
+the TO version prints as "<heading> (removed)"; a new file says "new file" and
 a removed one "removed". A skill whose SKILL.md was removed stays in the changed part, is
 left out of the call list, and gains a "<name> removed: stop using it" segment. The line
 ends with the action: call the remaining skills again before their next use, because a
@@ -77,10 +77,13 @@ def installed_vendored(repo, rev_to):
 
 
 def sections_for_modified(repo, rev_from, rev_to, path):
-    """Headings covering the diff hunks: TO side, except pure deletions use the FROM side."""
-    from_heads = headings(git(repo, 'show', f'{rev_from}:{path}'))
-    to_heads = headings(git(repo, 'show', f'{rev_to}:{path}'))
+    """Headings covering the diff hunks: new-side lines map onto TO, old-side onto FROM."""
+    from_text = git(repo, 'show', f'{rev_from}:{path}')
+    to_text = git(repo, 'show', f'{rev_to}:{path}')
+    from_heads = headings(from_text)
+    to_heads = headings(to_text)
     to_set = {text for _, text in to_heads}
+    from_lines = from_text.splitlines()
     diff = git(repo, 'diff', '-U0', '--no-color', rev_from, rev_to, '--', path)
     seen = []
     for row in diff.splitlines():
@@ -91,17 +94,18 @@ def sections_for_modified(repo, rev_from, rev_to, path):
         old_count = int(match.group(2)) if match.group(2) is not None else 1
         new_start = int(match.group(3))
         new_count = int(match.group(4)) if match.group(4) is not None else 1
-        if new_count == 0:
-            for line in range(old_start, old_start + old_count):
-                name = section_of(from_heads, line)
-                label = f'{name} (removed)' if name != '(top)' and name not in to_set else name
-                if label not in seen:
-                    seen.append(label)
-        else:
+        if new_count:
             for line in range(new_start, new_start + new_count):
                 name = section_of(to_heads, line)
                 if name not in seen:
                     seen.append(name)
+        for line in range(old_start, old_start + old_count):
+            if line - 1 >= len(from_lines) or not from_lines[line - 1].strip():
+                continue
+            name = section_of(from_heads, line)
+            label = f'{name} (removed)' if name != '(top)' and name not in to_set else name
+            if label not in seen:
+                seen.append(label)
     return seen
 
 
