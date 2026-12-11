@@ -439,6 +439,10 @@ REQUIRED = [
     ("wake", "## Backlog wake", "backlog-wake-parallel-target", r"below its parallel target means a spawn still fits the dispatch limits .{0,200}no new number"),
     ("wake", "## Backlog wake", "backlog-wake-no-self-poll", r"No self-polling: hk checks periodically and the hub wakes the lane; hk starts nothing"),
     ("wake", "## Backlog wake", "backlog-wake-stop-record", r"The notice stops with `handoffkeep lanes look <lane> --notice <event_id>"),
+    # hk 8692 (operator decision 576): sorting an intake runs the triage exit in the same turn.
+    ("wake", "## Backlog pass", "intake-triage-exit-same-turn", r"a design session that sorts an intake .{0,80}runs the triage exit in the same turn"),
+    ("wake", "## Backlog pass", "intake-comment-alone-stays-triage", r"A comment alone leaves the state at triage"),
+    ("wake", "## Backlog pass", "intake-policy-home", r"the rule lives in hk:doc `policy/dots-on-hk`"),
 ]
 
 # Rows that must be absent: consult resolution does not take an author family.

@@ -620,6 +620,8 @@ After a bundle PR merges, the design session moves each delivered child that has
 
 A large project's own design session runs the same pass for its own project, by hk:doc `policy/backlog-pass`; the fleet-tool repositories and the small projects belong to the `fleet-policy` session (its §Backlog pass). The intake rules in that doc apply to every session that files tasks.
 
+**Sorting an intake (operator decision 576):** a design session that sorts an intake — a dots or Duet note, a mergewake or PR follow-up — runs the triage exit in the same turn: accepted, also when held for later, `handoffkeep tasks transition <id> --to backlog --priority <N> --kind <K>` (or `--to unstarted`); not taken, `--to dropped --note <reason>`; already exists, `--to duplicate --duplicate-of <other> --note <reason>`. A comment alone leaves the state at triage. The note is an opinion to sort, not an order; the rule lives in hk:doc `policy/dots-on-hk`.
+
 ## Backlog wake
 
 On a backlog wake from hk, the open design session judges its lane's backlog by itself: it reads the kept tickets from hk, judges each one, and pulls or leaves it with the reason in an hk comment. A task the operator set going goes first. Only reversible work is pulled; what hk:doc `policy/operator-not-a-gate` leaves to the operator is still asked. Never pull merely because a slot is free: below its parallel target means a spawn still fits the dispatch limits of §Settle before spawning ("Dispatch by bundle up to the quota gate") and the same-concept rule of §The loop step 5 — no new number. No self-polling: hk checks periodically and the hub wakes the lane; hk starts nothing.
