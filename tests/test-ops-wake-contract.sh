@@ -443,6 +443,12 @@ REQUIRED = [
     ("wake", "## Backlog pass", "intake-triage-exit-same-turn", r"a design session that sorts an intake .{0,80}runs the triage exit in the same turn"),
     ("wake", "## Backlog pass", "intake-comment-alone-stays-triage", r"A comment alone leaves the state at triage"),
     ("wake", "## Backlog pass", "intake-policy-home", r"the rule lives in hk:doc `policy/dots-on-hk`"),
+    # hk 9013 (operator decision 587): a report lists the defaults taken without evidence first.
+    ("wake", "## Report discipline", "report-defaults-first", r"a report that took a default without evidence opens with a short list, before the result: for each one, the choice made, why this default, and what would settle it"),
+    ("wake", "## Report discipline", "report-defaults-none-line", r"A report that took none says so in one line: `Defaults taken: none`"),
+    ("wake", "## Report discipline", "report-defaults-widen-nothing", r"This widens nothing: only the safe defaults `ops` §Escalate a decision allows may be taken, everything else is still an ESC, and workers still do not guess"),
+    ("wake", "## Report\n", "brief-report-defaults-taken", r"Defaults taken: open `report\.md` with each default taken without evidence"),
+    ("ops", "## Escalate a decision", "ops-defaults-listed-first", r"The report lists each default taken this way first, with what would settle it \(`wake` §Report discipline"),
 ]
 
 # Rows that must be absent: consult resolution does not take an author family.

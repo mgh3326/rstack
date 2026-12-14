@@ -123,6 +123,7 @@ panewire emit --kind lane.event --lane <parent-lane> --type decision \
   (`relay.md` §3-1). Emit once; do not also inject the same text into the parent pane.
 - If the default is safe (reversible, inside the brief's scope, no spend or external
   effect), continue with it and say so in the report. Otherwise stop and wait for the reply.
+- The report lists each default taken this way first, with what would settle it (`wake` §Report discipline, operator decision 587).
 - `panewire escalate <job> --question '<text>'` is only for giving up: it stops the job as escalated and
   relays the question to the recorded parent. Use the ESC event for a question that leaves the job open.
 - **An ESC is a question, and the job stays open** (`job.waiting_decision`). The answer resumes it when
