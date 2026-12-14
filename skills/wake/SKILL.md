@@ -608,6 +608,7 @@ After a bundle PR merges, the design session moves each delivered child that has
 
 ## Report discipline
 
+- **Defaults first (operator decision 587):** a report that took a default without evidence opens with a short list, before the result: for each one, the choice made, why this default, and what would settle it (a record, a measurement, or whose decision it is). Without evidence means the brief, the code, the docs and hk did not settle it and the worker chose. A report that took none says so in one line: `Defaults taken: none`. This widens nothing: only the safe defaults `ops` §Escalate a decision allows may be taken, everything else is still an ESC, and workers still do not guess. (The idea of listing unbacked answers first comes from erkamyaman/sleepytoken's `Source: guess` marking; no text is copied.)
 - Report facts as they are: failures, skips and partial results stay visible; anything not
   verified is marked UNVERIFIED.
 - Claim an absence only after an exhaustive search. Timestamps go stale — re-check against now.
@@ -660,6 +661,7 @@ contract. Do not widen scope to answer a finding.
 When the Acceptance list is met and checked, stop and report. Do not add features, files, docs or refactors the brief did not ask for; list them under `noticed but not touched`.
 
 ## Report
+- Defaults taken: open `report.md` with each default taken without evidence — the choice, why this default, what would settle it — or the one line `Defaults taken: none` (`wake` §Report discipline).
 - noticed but not touched: <items, or "none">
 - Keep working notes in `report.draft.md`. Write `report.md` once, at the end.
 - Verify the reported head against the live PR head before READY.
