@@ -449,6 +449,10 @@ REQUIRED = [
     ("wake", "## Report discipline", "report-defaults-widen-nothing", r"This widens nothing: only the safe defaults `ops` §Escalate a decision allows may be taken, everything else is still an ESC, and workers still do not guess"),
     ("wake", "## Report\n", "brief-report-defaults-taken", r"Defaults taken: open `report\.md` with each default taken without evidence"),
     ("ops", "## Escalate a decision", "ops-defaults-listed-first", r"The report lists each default taken this way first, with what would settle it \(`wake` §Report discipline"),
+    # hk 9140 (operator decisions 592 A, 593 A).
+    ("wake", "## Escalation and notifications", "round-5-default-take-part-out", r"From round 5 without a pass, the design session's default whenever it decides on the PR is to take the part that keeps drawing critical or high findings out"),
+    ("wake", "## Escalation and notifications", "hold-repeats-every-three", r"After a released round-7 hold, mergewake holds the PR again each time three further rounds end without a pass"),
+    ("wake", "## Rules", "brief-hold-repeats-every-three", r"After a released round-7 hold, mergewake holds the PR again each time three further rounds end without a pass"),
 ]
 
 # Rows that must be absent: consult resolution does not take an author family.
