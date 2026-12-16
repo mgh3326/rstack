@@ -453,7 +453,8 @@ REQUIRED = [
     ("wake", "## Settle before spawning", "day-ticket-reason-required", r"a worker spawn bound to an hk task whose expected duration is one day or more \(`24h0m0s` as hk stores it\) goes ahead only with a recorded reason why the ticket cannot be split; with the reason it goes ahead as today, and nothing is refused for size alone"),
     ("wake", "## Settle before spawning", "day-ticket-reason-once", r"The reason is given once for a task and stays with it \(a ladder step, successor, resume or respawn does not ask again\)"),
     ("wake", "## Settle before spawning", "day-ticket-reason-scope", r"Consult, reviewer and lead spawns, `research` tasks and tasks without an expected duration are outside"),
-    ("wake", "## The loop", "loop-step1-day-reason", r"At one day or more, record why the ticket cannot be split before the worker spawn \(§Settle before spawning, Tickets; operator decision 594\)"),
+    ("wake", "## The loop", "loop-step1-day-reason", r"At one day or more, record why the ticket cannot be split before the worker spawn with `--split-reason` \(§Settle before spawning, Tickets; operator decision 594\)"),
+    ("wake", "## Settle before spawning", "day-ticket-split-reason-flag", r"Give the reason with `--split-reason '<why it cannot be split>'` on `panewire spawn` or `panewire work` \(panewire v0\.0\.914\+\); it is stored once per task in hk doc `spawn-split-reason/<task>`"),
     # hk 9140 (operator decisions 592 A, 593 A).
     ("wake", "## Escalation and notifications", "round-5-default-take-part-out", r"From round 5 without a pass, the design session's default whenever it decides on the PR is to take the part that keeps drawing critical or high findings out"),
     ("wake", "## Escalation and notifications", "round-5-acceptance-and-no-wake", r"with its items moved out of the PR body's acceptance list; one redesign inside the PR at most; no new wake; operator decision 593"),
