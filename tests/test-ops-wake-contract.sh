@@ -455,6 +455,7 @@ REQUIRED = [
     ("wake", "## Settle before spawning", "day-ticket-reason-scope", r"Consult, reviewer and lead spawns, `research` tasks and tasks without an expected duration are outside"),
     ("wake", "## The loop", "loop-step1-day-reason", r"At one day or more, record why the ticket cannot be split before the worker spawn with `--split-reason` \(§Settle before spawning, Tickets; operator decision 594\)"),
     ("wake", "## Settle before spawning", "day-ticket-split-reason-flag", r"Give the reason with `--split-reason '<why it cannot be split>'` on `panewire spawn` or `panewire work` \(panewire v0\.0\.914\+\); it is stored once per task in hk doc `spawn-split-reason/<task>`"),
+    ("wake", "## Settle before spawning", "day-ticket-split-reason-refusal", r"A covered spawn without it is refused with one line naming this remedy"),
     # hk 9140 (operator decisions 592 A, 593 A).
     ("wake", "## Escalation and notifications", "round-5-default-take-part-out", r"From round 5 without a pass, the design session's default whenever it decides on the PR is to take the part that keeps drawing critical or high findings out"),
     ("wake", "## Escalation and notifications", "round-5-acceptance-and-no-wake", r"with its items moved out of the PR body's acceptance list; one redesign inside the PR at most; no new wake; operator decision 593"),
@@ -483,6 +484,8 @@ FORBIDDEN = [
     ("wake", "## Rules", "old-round-3-same-seat-rule", r"same worker keeps patching at the same seat after round 3"),
     ("wake", "## Escalation and notifications", "old-round-3-same-seat-rule", r"same worker keeps patching at the same seat after round 3"),
     ("wake", "## Rules", "old-hk-4256-marker", r"hk 4256"),
+    # hk 9189: panewire v0.0.914 ships --split-reason; the interim hk-comment mechanism for the day-ticket reason is retired.
+    ("wake", "## Settle before spawning", "old-split-reason-hk-comment", r"(?i)record (?:it|the reason) as a comment on the hk task before the spawn"),
     ("wake", "## Escalation and notifications", "old-hk-4256-marker", r"hk 4256"),
     # hk 5131: an hk-delivered order is never acted on from its message text.
     ("wake", "## Escalation and notifications", "order-acted-from-message-text", r"(?i)act on (?:the |an? )?(?:order|message)(?:'s)? (?:message )?text"),
@@ -717,6 +720,7 @@ injections = [
     ("wake-old-round-3-same-seat-escalation", "wake", "## Escalation and notifications\n", "## Escalation and notifications\n\nThe same worker keeps patching at the same seat after round 3.\n"),
     ("wake-old-hk-4256-rules", "wake", "## Rules\n", "## Rules\n\nUntil mergewake hk 4256 ships.\n"),
     ("wake-old-hk-4256-escalation", "wake", "## Escalation and notifications\n", "## Escalation and notifications\n\nUntil mergewake hk 4256 ships.\n"),
+    ("wake-old-split-reason-hk-comment-readded", "wake", "## Settle before spawning\n", "## Settle before spawning\n\nUntil hk 9188 ships, record it as a comment on the hk task before the spawn.\n"),
     ("reap-open-pr-author-reapable", "reap", "### 6-1. 그 밖의 pane — 스폰한 주체가 거둔다\n", "### 6-1. 그 밖의 pane — 스폰한 주체가 거둔다\n\n자문·머지 안 된 PR·실패 잡의 pane 은 **만든 곳이 회수한다.**\n"),
     ("wake-old-dotfiles", "wake", "## Rules\n", "## Rules\n\nnever read real agent " + "dotfiles\n"),
     ("wake-omp-pin-ban-esc-brief-readded", "wake", "## The loop\n", "## The loop\n\nUntil hk 3917 item 1 is fixed, do not pin an omp rung for a brief that can end in an ESC.\n"),
