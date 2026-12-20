@@ -75,6 +75,11 @@ REQUIRED = [
      r"once a head of the PR has no critical or high finding in any pass, push nothing more for medium or low findings in that PR\. Answer each open medium finding with a `defer hk <id>` line in the round's dispositions block, file the PR's one follow-up task"),
     ("wake", None, "defer-after-clean-head",
      r"once a head of the PR has no critical or high finding in any pass, push nothing more for medium or low findings in that PR\. Answer each open medium finding with a `defer hk <id>` line in the round's dispositions block, file the PR's one follow-up task"),
+    # hk 9487 (operator decision 606): a PR follow-up task carries its grade and tier marker when filed.
+    ("fleet", "## Triage rubric", "followup-marker-at-filing",
+     r"titled `PR #<n> follow-ups: \.\.\. \(grade <G>, T<n>\)`, every deferred finding with path:line\)\. The marker is in the title when the task is filed, so the task can be spawned as filed \(operator decision 606\): the tier is the floor of the surface the deferred findings touch, and the grade is the grade of the PR's own task unless the findings are plainly lighter"),
+    ("wake", None, "followup-marker-at-filing",
+     r"titled `PR #<n> follow-ups: \.\.\. \(grade <G>, T<n>\)`, every deferred finding with path:line\)\. The marker is in the title when the task is filed, so the task can be spawned as filed \(operator decision 606\): the tier is the floor of the surface the deferred findings touch, and the grade is the grade of the PR's own task unless the findings are plainly lighter"),
     ("robin", "## Fleet adapter for vendored pstack", "merge-exception",
      r"no session merges, except a lead under `lead` §Ledger"),
     ("ops", "## Who does what", "merge-exception",
