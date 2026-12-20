@@ -103,6 +103,8 @@ REQUIRED = [
     ("fleet", "## Triage rubric", "round-one-dispositions-block", r"\*\*How to answer a round \(operator decision 560\):\*\* answer every finding of a round with one PR conversation comment that holds a `Mergewake-Dispositions:` block, one line per finding.{0,300}No reply per thread\."),
     ("fleet", "## Triage rubric", "fix-reply-names-test-on-prior-head", r"the round's comment names a test that fails on the previous reviewed head and passes on the new one, and claims only what that test shows; where no test can be written \(a document line, a build file\) the comment says so in one clause"),
     ("fleet", "## Triage rubric", "other-pr-never-dismiss", r"For every other PR, fix these findings or escalate them to the repo's design session; when none is open, use operator-desk\. They are never self-dismissed"),
+    # hk 9489 (operator decision 609): the never-skip fix-or-escalate rule names the money/order-path defer.
+    ("fleet", "## Triage rubric", "never-skip-money-order-defer", r"Deferring is not dismissing: a medium or low finding on a money or order path may still be deferred under decision 449 on any PR, as the decision-449 bullet above says \(operator decision 609\)\."),
     ("fleet", "## A verdict covers a patch, not a SHA", "lead-patch-id-limit", r"For the lead's own PRs, patch-id carryover covers only the independent review verdict and finding dispositions\. It never covers the lead's test runs or the same-family verifier verdict; record those separately on the final head in `lead` §Ledger"),
     # Store.
     ("lead", "## Store", "hk-replaces-store", r"hk replaces the orchestrate store"),
