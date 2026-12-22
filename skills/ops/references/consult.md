@@ -1,7 +1,7 @@
 # consult — 강모델 자문 왕복
 
 **`comms-contract: v1`** (정본 = `relay.md` §3-1).
-🔴 **자문 패킷 머리에 이 줄을 그대로 옮겨 적는다.** 자문가는 이 판을 보고 완료 통지 방식을 정한다.
+**자문 패킷 머리에 이 줄을 그대로 옮겨 적는다.** 자문가는 이 판을 보고 완료 통지 방식을 정한다.
 
 **원칙 1: 자문자는 이 대화의 컨텍스트가 없다** — 질문 패킷은 자족적이어야 한다.
 **원칙 2: 자문 답변의 효력은 `wake` §Authority 가 정한다** — 채택 여부는 질의 세션의 계약과
@@ -68,7 +68,7 @@ panewire emit --kind lane.event --lane <요청자 레인> --type ready --event-i
 # 이름: consult-<주제> (전역 유일). cwd = 질의 대상 자료가 있는 repo/디렉토리
 panewire spawn -c <dir> -m <프로필> -p <질문패킷파일> -w <ws> -l consult-<주제> --t <task 의 T> \
   --role consult --keep --override-reason '<사유: panewire resolve 결과>' \
-  [--parent-job <내 잡>] --report ~/work/herdr-inbox/jobs/consult-<주제>/answer.md --effort <resolve 의 rung>
+  --owner <내 레인> [--parent-job <내 잡>] --report ~/work/herdr-inbox/jobs/consult-<주제>/answer.md --effort <resolve 의 rung>
 ```
 - 자문도 task 에 묶인다(`spawn.md` §무인 실행·task 기록). 잡 안의 pane 이면 `ARBITER_JOB` 으로
   부모 잡을 상속하고, 아니면 `--parent-job <관련 잡>` 을 주거나 자문용 hk task(제목에
@@ -104,7 +104,7 @@ panewire spawn -c <dir> -m <프로필> -p <질문패킷파일> -w <ws> -l consul
   `[재질의 — 이전 질의 무응답]`을 명시한다.
 - `emit` rc=0 의 의미, 누가 도착을 확인하는지, 배달 확인 절차는 **`relay.md` §3-1 정본**만 따른다(여기에 다시 적지 않는다).
 - 자문 세션은 답변 후 **바로 정리하지 않는다** — 운영자 맥락 검토·후속 재질의용으로 유지,
-  정리는 운영자 몫(자문 pane은 회수 후 종료).
+  다 쓰면 요청자가 닫는다(§3 `--keep`, `reap.md` §6-1).
 - 자문 난도가 높으면 **2계열 교차 자문**(서로 다른 계열 두 곳)으로 판정 일치 여부까지 확인 —
   불일치면 그 자체가 "운영자 표면화" 신호다.
 - **상존 세션 질의가 나은 경우**: 그 세션의 컨텍스트가 자산일 때(예: 디자인 세션의 전황, 분석을

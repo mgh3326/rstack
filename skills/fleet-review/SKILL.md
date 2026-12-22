@@ -120,8 +120,8 @@ checks only the open findings, the fix delta and its impact paths**, with the pr
 their dispositions in the reviewer's context and an instruction not to reopen them. Every lens
 the PR needs (for example correctness and state-risk on `blocking[].paths`) runs in the same
 round; lenses and transport retries are not extra rounds. A head with no critical or high finding ends the rounds for medium and low findings: they are deferred (§Triage rubric, operator decision 449). **A round count never waives an open
-critical/high.** A third round is a signal to re-diagnose the cause or re-scope the PR (the repo's
-design session, else operator-desk, decides), not an approval line. A change-caused defect found with new evidence is not dismissed
+critical/high.** A third round without a pass starts the round-3 consult in §Escalation ladder; it is
+not an approval line. A change-caused defect found with new evidence is not dismissed
 only because it lies outside the delta.
 
 **Check the fix before the push (operator decision 567):** from the second findings delivery on a PR, the

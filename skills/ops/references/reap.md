@@ -14,7 +14,7 @@ worktree 와 branch 를 지운다. **디자인 세션은 머지 후 pane 을 손
 - 닫기 전에 pane 이 `idle`·`done` 이어야 하고 `<jobs>/<pane 이름>` 이 있어야 한다(없으면
   `not-a-job`). close 직전에 다시 읽어 바뀐 pane 은 건너뛴다. working 인 pane 은 그 회차에
   남고, 데몬이 `scan_after`(기본 720h) 안의 머지를 매 회차 다시 본다.
-- 🔴 mergewake 가 닫지 않는 pane(`not-a-job`·보호 이름·linked worktree 밖)은 §6-1 대로 스폰한
+- mergewake 가 닫지 않는 pane(`not-a-job`·보호 이름·linked worktree 밖)은 §6-1 대로 스폰한
   쪽이 거둔다.
 - 보호: pane 이름 `*-integrator`·`director-*`·`fleet-tooling-*`·`consult-*`·`cmd`, 이름 없는 pane,
   linked worktree 밖 pane. worktree 는 깨끗하고 regenerable 밖 gitignored 파일이 없을 때만 지운다.
@@ -34,7 +34,7 @@ panewire jobs list --lane <내 레인> --json     # 내 job 목록 (세션 기�
 panewire find <agent_label>                  # → pane_id · status
 herdr pane close <pane_id>                 # 회수
 ```
-🔴 **세션 기억으로 목록을 만들지 마라.** compact 되면 사라진다. 정본은 panewire hub + job 이벤트다. 산출물의 정본은 hk 다: job 기록(state·`report_doc`·`report_sha256`·`result`)과 hk 문서(`reports/<job>/…`, `screens/<job>/pane-screen.txt`). `~/work/herdr-inbox/jobs/` 의 job 디렉터리는 scratch 이며, hk 가 산출물을 확인한 뒤 약 3일 지나면 TTL 패스(`panewire reap --apply --expire-job-dirs` 또는 노드 설정 `[reap] job_dir_ttl` 로 켤 때만)가 지울 수 있다. 손으로 지우지 않는다 — job 디렉터리가 있으면 fleet job 이라는 계약이 그대로다.
+**세션 기억으로 목록을 만들지 마라.** compact 되면 사라진다. 정본은 panewire hub + job 이벤트다. 산출물의 정본은 hk 다: job 기록(state·`report_doc`·`report_sha256`·`result`)과 hk 문서(`reports/<job>/…`, `screens/<job>/pane-screen.txt`). `~/work/herdr-inbox/jobs/` 의 job 디렉터리는 scratch 이며, hk 가 산출물을 확인한 뒤 약 3일 지나면 TTL 패스(`panewire reap --apply --expire-job-dirs` 또는 노드 설정 `[reap] job_dir_ttl` 로 켤 때만)가 지울 수 있다. 손으로 지우지 않는다 — job 디렉터리가 있으면 fleet job 이라는 계약이 그대로다.
 
 ### 6-2. 회수 조건 — 모두 만족할 때만
 
@@ -44,7 +44,7 @@ herdr pane close <pane_id>                 # 회수
    증거가 소실된다.
 3. **pane 이 비-working**.
 
-### 6-3. 🔴 비-working 은 회수 사유가 아니다
+### 6-3. 비-working 은 회수 사유가 아니다
 
 **라운드가 끝났을 뿐 결정을 기다리는 중일 수 있다.** 그 세션에 재주입할 예정이면 남겨라.
 2026-08-02 실사례: `uber-elig-worker` 가 `NEEDS_INFO` 로 정지해 idle 이었는데, 운영자 결정이
@@ -57,7 +57,7 @@ herdr pane close <pane_id>                 # 회수
 
 ### 6-5. 죽은 탭 스윕 — `agent list` 로는 안 보인다
 
-🔴 **`herdr agent list` 는 살아 있는 에이전트만 보여준다.** 스폰이 실패했거나 에이전트가
+**`herdr agent list` 는 살아 있는 에이전트만 보여준다.** 스폰이 실패했거나 에이전트가
 종료된 탭은 거기 없다(2026-08-05 실측: w16 에 살아 있는 에이전트 7개, 실제 pane 18개 — 나머지
 11개가 셸 프롬프트만 남은 죽은 탭이었다). **스윕은 `herdr pane list` 에서 시작한다**:
 
@@ -95,11 +95,11 @@ panewire reap --lane <내 레인> --apply      # 실제 회수
   조회가 실패하거나 state 를 판독할 수 없으면 해당 job 을 적용 대상에서 빼고 pane 을 남긴다.
 - `--worktrees` 는 깨끗하고 origin/main 에
   머지된 linked worktree 만 force 없이 지운다(branch 는 남는다).
-- 🔴 panewire 는 `--apply` 에 `--lane` 을 강제하지 않는다 — 전역 회수는 금지이므로 항상
+- panewire 는 `--apply` 에 `--lane` 을 강제하지 않는다 — 전역 회수는 금지이므로 항상
   `--lane <내 레인>` 을 준다.
 - `panewire prune` 은 같은 규칙에 더해, pane 이 사라진 채 마지막 이벤트가 `--stale-age`(기본 24h)보다
   오래된 live 잡을 정리한다.
-- 🔴 `panewire reap` 은 §6-4 의 예외가 아니다 — 닫는 것은 panewire 가 그 잡을 위해 만든 pane 뿐이며,
+- `panewire reap` 은 §6-4 의 예외가 아니다 — 닫는 것은 panewire 가 그 잡을 위해 만든 pane 뿐이며,
   열린 PR 의 작성자 pane 은 언제나 제외한다.
   수동 회수는 여전히 `pane close` 다. §6-2 의 **1번(job 이 terminal 인가)도 대신 판단하지 않는다**
   — 결정을 기다리며 idle 인 세션(§6-3)에는 terminal 이벤트가 없으므로 자동으로 제외된다.

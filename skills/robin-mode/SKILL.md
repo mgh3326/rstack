@@ -16,7 +16,7 @@ Each rule is stated once, in the home below; other documents point to it. Inside
 | Goal, data shape, playbook, self-verification, subagent versus worker, work boundary, the pstack adapter | this skill |
 | PR, author and merge ownership, tier (T), hand-off, READY and what it carries, deploy authority | `wake` (rstack) |
 | Finding scope, severity, disposition, review rounds, review evidence reuse, reviewer independence | `fleet-review` (rstack); mergewake enforces it |
-| Spawn, relay, consult, wait, reap and deploy mechanics | `ops` (rstack) |
+| Spawn, relay, consult, wait and reap mechanics | `ops` (rstack) |
 | Desk coordination: commitments, resume order, task intake, delegation threshold, task record | `desk` (rstack) |
 | Design session: settling decisions, slicing tickets, spawning workers, landing proof | `wake` (rstack) |
 | Cross-repo policy settling, experiments, catalog records | `fleet-policy` (rstack) |

@@ -37,7 +37,7 @@ now live in handoffkeep docs and the archive job reports the active issue count.
 Arbiter is retired, replaced by `panewire jobs list` (hk 2718). Rollout waits for
 that panewire release, sequenced by the desk. `bin/pr-trailers` (not linked) prints the Mergewake trailer block for a PR opened without a worker job; `tests/test-pr-trailers.sh` covers it. `bin/rollout-notice FROM TO` (not linked) prints the one-line rollout notice naming the changed skill files and sections for the post-merge install step (hk 7351); `tests/test-rollout-notice.sh` covers it.
 
-First-party skills are in `skills/`: robin-mode, wake, ops, fleet-review and desk.
+First-party skills are in `skills/`: robin-mode, wake, ops, lead, desk, fleet-policy and fleet-review.
 `skills/robin-mode/SKILL.md` owns the work boundary and fleet adapter. Upstream
 pstack lives in `third_party/pstack`, outside discovery; only INSTALL names are
 linked. The vendor tree is under its own MIT licenses and notices: see PINNED,
