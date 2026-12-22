@@ -24,7 +24,7 @@ REQUIRED = [
     ("fleet", "triage-receiver", r"repo's design session, else operator-desk, applies it by hand when it reads the merge gate"),
     ("fleet", "critical-high-receiver", r"on every other PR, the repo's design session judges, or operator-desk while that repo has none open"),
     ("fleet", "escalation-receiver", r"ESC to the repo's design session, else operator-desk"),
-    ("fleet", "round-receiver", r"repo's design session, else operator-desk, decides"),
+    ("fleet", "round-receiver", r"On the worker's round-3 ESC, the design session takes the consult one grade above the worker's seat in another family"),
     ("fleet", "ladder-trigger", r"\*\*Trigger:\*\* 3 review rounds without convergence \(a new critical/high on each\)"),
     ("fleet", "rounds-not-heads", r"Review rounds are counted, not heads; a head that only merges the base is not a round"),
     ("fleet", "worker-round-3-consult-esc", r"at round 3 without a pass, stop patching; ask your design lane for a consult one grade above your seat in another family: ESC --type decision to your owner lane with the packet as an hk doc key \(every finding so far, ask for the root cause\); do not run panewire consult request and do not call any model API yourself"),
