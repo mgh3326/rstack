@@ -40,7 +40,7 @@ mergewake reap 이 한다.
 ## 프리셋과 선택 순서
 
 `panewire work <task-id>`는 task의 job·label·lane·T/grade·brief/report와 caller owner/parent, checkout 경로를 유도한다. 명시 플래그가 기본값을 덮어쓴다. 일반적인 선택은 `-m auto --host auto`다.
-선택 순서는 reset 때 버려질 quota → free(SWE-2) → grade 적합도와 남은 quota → API credit이다. API credit도 만료까지 4일 이내이면 소멸할 quota로 앞선다. 모델 순서를 하드코딩하거나 quota 때문에 grade를 낮추지 않는다.
+풀 순서는 hk `policy/quota-stop` 이 정하고 panewire 가 적용한다(§4). 모델 순서를 하드코딩하거나 quota 때문에 grade를 낮추지 않는다.
 응답 유실 후 같은 명령은 같은 submission receipt를 재사용한다. timeout이나 단절을 spawn 실패 확정으로 해석하지 않는다. 미확인 attempt는 예약 상태로 남으며 다른 host에 다시 띄우지 않는다.
 
 ## 4. 기동·주입·감시
@@ -69,17 +69,17 @@ mergewake reap 이 한다.
   escalation·consult_only rung 은 `--allow-escalation` 없이 자동 후보가 아니다. 추천 목록에서
   모델을 고르지 않는다.
 - 쿼타 확인은 `panewire quota status --json`(공유 쿼타는 handoffkeep 출처로 같은 출력에 나온다), 낡은 풀은 `panewire quota refresh <풀>`.
-- 🔴 **워커의 `-c` 는 그 PR 의 worktree 다**(먼저 만든다) — mergewake reap 은 pane cwd 가 그 PR
+- **워커의 `-c` 는 그 PR 의 worktree 다**(먼저 만든다) — mergewake reap 은 pane cwd 가 그 PR
   worktree 인 것으로 워커를 찾는다. `-l` 은 잡 id 의 기본값이자 pane 이름이고 mergewake 는
   `<jobs>/<pane 이름>` 이 있어야 닫으므로 `--job` 을 라벨과 다르게 주지 않는다.
 - workspace는 실행 host의 설정이 기본이다. `-w <label|id>`는 명시 override이며 label은 실행 host에서 id로 해석한다. 다른 host의 workspace id를 추측하지 않는다.
-- 🔴 **`--owner <내 레인>` 을 항상 붙여라**(ROB-1206). `owner_lane` 으로 기록되어 회수
+- **`--owner <내 레인>` 을 항상 붙여라**(ROB-1206). `owner_lane` 으로 기록되어 회수
   조회 키(`reap.md`)이자 worker 레인의 parent 가 된다. 빠뜨리면 `default` 로 들어가 네 워커를
   다시 찾을 수 없고 완료 push 도 오지 않는다 — 2026-08-02 에 기록 22건이 전부 `default` 라 잔여
   세션 11개를 손으로 걷어냈다. `-L live|mock` 은 **실행 레인**이고 `--owner` 는 **스폰 주체**다.
 - **effort 는 인자로 준다** — 같은 모델도 effort 로 급이 바뀐다(실측: Luna Light 42 → Ultra 75).
   프로필 이름에 effort 를 박지 말고 `--effort` 를 쓴다(자동 선택은 rung 의 effort 를 쓴다).
-  🔴 effort 별 실사용 건수는 `quota_pool_records.profile` 이 아니라 events payload 의
+  effort 별 실사용 건수는 `quota_pool_records.profile` 이 아니라 events payload 의
   **`launch_profile`** 으로 센다(ROB-1213). 정규화 컬럼은 effort 를 뭉갠다.
 - 브리프 주입과 제출 검증은 **`relay.md` 절차**를 따른다(제출 검증 생략 금지,
   접수 확인 도구 1회 지시 포함).
@@ -113,7 +113,7 @@ mergewake reap 이 한다.
   라벨은 허브 레인명도 되고 panewire 레인 규칙은 `^[a-z0-9-]{1,32}$` 다 — 그 밖의 라벨은 레인
   미등록으로 착지하므로 라벨은 소문자·숫자·`-` 32자 안에서 짓는다(#1010).
 
-### 4-2. 🔴 착지 검증 — 스폰 직후 필수
+### 4-2. 착지 검증 — 스폰 직후 필수
 
 요청이 아직 착지하지 않았으면 읽기만 한다 — owner 레인 inbox, `handoffkeep tasks show <id>`, `panewire
 jobs mine --lane <owner 레인> --json`. 셋 다 panewire 자체 자격으로 hk 와 hub 의 job 목록을 읽으며, 직접 hub
@@ -143,7 +143,7 @@ visible 큐 표시와 `herdr agent read <pane> --source recent-unwrapped --lines
 idle로 멈춰 있었다). 이 원칙("자동 보고는 증거가 아니다")은 launcher 자동화가 착지를 보증하게
 되더라도 별개로 유지한다 — 자동화 자체가 실패하거나 우회되는 경로는 항상 남는다.
 
-### 4-3. 🔴 첫 턴 확인 — 보고 없이 멈춘 워커
+### 4-3. 첫 턴 확인 — 보고 없이 멈춘 워커
 
 **워커가 첫 턴 뒤 보고 없이 멈추면 한 번만 재촉한다. 그 뒤에도 보고 없이 멈추면 그 attempt 는 terminal
 이다.** 턴이 끝났다고 태스크가 끝난 것은 아니다(2026-11-03: 단일 턴 프로필에 맡긴 구현 워커가 전부 첫 턴

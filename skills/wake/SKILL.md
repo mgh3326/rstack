@@ -11,7 +11,7 @@ repo, in a herdr workspace named `design`. It decides **what** a task is; tools 
 The path is: settle, one hk task per PR, brief, spawn, prove the landing. The worker opens the PR.
 mergewake reviews it (`fleet-review`) and merges it. CI runs after the merge and reverts what breaks.
 Deploy is gated separately. The desk is not in the dispatch path.
-Mechanics (spawn flags, injection, consults, waiting, reaping, deploys) are in the
+Mechanics (spawn flags, injection, consults, waiting, reaping) are in the
 `ops` skill; this skill says what to decide and when it is done.
 
 The name is the method. The `[wake]` *event* is a different thing: a harvest

@@ -82,7 +82,7 @@ REQUIRED = [
     ("desk", "## Facts", "respawn-names-id", r"For a respawn, name the new task id on the old task"),
     ("desk", "## Facts", "respawn-same-task-default", r"keeps a respawn on the same task; this covers one that already exists under a new task"),
     ("desk", "## Facts", "brief-key", r"A brief the desk writes is put in hk at `brief/<date>/<job>` before the spawn"),
-    ("desk", "## Facts", "brief-doc-put", r"handoffkeep doc put --key brief/<date>/<job> --kind note --file <brief>"),
+    ("desk", "## Facts", "brief-doc-put", r"handoffkeep doc put --key brief/<date>/<job> --kind brief --task <id> --file <brief>"),
     ("desk", "## Task record", "stage-waiting-on", r"Every open task has one stage and one waiting-on"),
     ("desk", "## Time", "clock-source", r"Clock times in records come only from `date` or the server"),
     ("spawn", "### 4-3.", "nudge-once-terminal", r"첫 턴 뒤 보고 없이 멈추면 한 번만 재촉한다\. 그 뒤에도 보고 없이 멈추면 그 attempt 는 terminal"),

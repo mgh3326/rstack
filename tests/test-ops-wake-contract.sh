@@ -58,6 +58,7 @@ docs["watching"] = refs["watching.md"]
 docs["relay"] = refs["relay.md"]
 docs["reap"] = refs["reap.md"]
 docs["desk"] = Path(os.environ.get("DESK_SKILL", root / "skills/desk/SKILL.md")).read_text(encoding="utf-8")
+docs["fleet-review"] = Path(root / "skills/fleet-review/SKILL.md").read_text(encoding="utf-8")
 
 ROLE_RENAME_FORBIDDEN = {
     "role-worker": re.compile(r"--role worker"),
@@ -329,7 +330,7 @@ REQUIRED = [
     ("ops", "## Escalate a decision", "ops-escalate-only-give-up", r"`panewire escalate <job> --question '<text>'` is only for giving up: it stops the job as escalated"),
     ("ops", "## Escalate a decision", "ops-esc-question-job-stays", r"\*\*An ESC is a question, and the job stays open\*\* \(`job\.waiting_decision`\)"),
     ("ops", "## Escalate a decision", "ops-esc-answer-resumes", r"The answer resumes it when delivered by `panewire prompt --from <sender-lane> --to <agent-name> --file <prompt-file> --uptake status-transition --timeout 60s` \(`relay\.md` §3-3\) or a relay to the pane's lane"),
-    ("relay", None, "relay-report-parent-lane-event", r"에이전트→디자인 세션 방향 보고는 send 금지.{0,180}부모 레인으로 `panewire emit --kind lane\.event --lane <parent-lane> --type report --text '<report summary>'`"),
+    ("relay", None, "relay-report-parent-lane-event", r"에이전트→디자인 세션 방향 보고는 send 금지.{0,180}부모 레인으로 `panewire emit --kind lane\.event --lane <parent-lane> --type info --text '<report summary>'`"),
     ("ops", "## Escalate a decision", "ops-esc-unanswered-lost", r"unanswered decision becomes `lost` after the decision timeout \(`PANEWIRE_DECISION_TIMEOUT_S`, six hours by default\) unless a later lane event from the pane resumes the job first"),
     ("ops", "## Escalate a decision", "ops-esc-only-ready-done", r"Only READY or DONE completes a job"),
     ("ops", "## Escalate a decision", "ops-esc-give-up-escalate", r"Giving up is `panewire escalate <job> --question '<why>'`, not an ESC"),
@@ -383,7 +384,7 @@ REQUIRED = [
     ("consult", "## 1. 자문처 결정", "consult-resolve-command", r"`panewire resolve --role consult`"),
     ("consult", "## 1. 자문처 결정", "consult-family-check", r"질문자는 계열도 직접 확인한다"),
     # hk 3613 (panewire#352): design and desk lanes are inbox-only; the pane gets one `[inbox]` wake line.
-    ("watching", "## Inbox wake line — design and desk lanes", "inbox-only-no-bodies", r"\*\*These lanes no longer receive bodies\.\*\*"),
+    ("watching", "## Inbox wake line — design and desk lanes", "inbox-only-no-bodies", r"\*\*These lanes receive no bodies\.\*\*"),
     ("watching", "## Inbox wake line — design and desk lanes", "inbox-ignore-misses-esc", r"A session that ignores the wake line misses its ESCs and findings\."),
     ("watching", "## Inbox wake line — design and desk lanes", "inbox-wake-list", r"\*\*On an `\[inbox\] <lane>: N unread …` line, run `panewire inbox list --lane <lane>`\.\*\*"),
     ("watching", "## Inbox wake line — design and desk lanes", "inbox-wake-read-act-ack", r"`panewire inbox read <id>`, act on it, then `panewire inbox ack <id>`"),
@@ -506,6 +507,9 @@ FORBIDDEN = [
     ("spawn", "## 4. 기동·주입·감시", "spawn-stuck-5min-rule", r"5분 내 실 툴호출"),
     ("spawn", "## 4. 기동·주입·감시", "spawn-watch-2min-condition", r"2분 지속"),
     ("consult", None, "consult-no-author-family", r"--author-family"),
+    ("consult", None, "consult-asker-closes-pane", r"정리는 운영자 몫"),
+    ("watching", None, "spawn-failure-does-not-perform-unit", r"담당 단위를\s*직접 수행"),
+    ("fleet-review", None, "round-3-is-consult", r"A third round is a signal to re-diagnose the cause or re-scope the PR"),
     # finding 4545951839: consult §1 SS pin must give --effort, matching wake's pin-names-rung-with-effort.
     ("consult", "## 1. 자문처 결정", "consult-ss-pin-no-effort-clause", r"(?i)--effort (?:는|는\s*)주지\s*않고"),
     # decision 124: consult §1 names no model or profile; which seats are SS stays in policy/model-families.
@@ -706,6 +710,9 @@ for row, pattern in ROLE_RENAME_FORBIDDEN.items():
     count += 1
 
 injections = [
+    ("consult-operator-closes-pane-readded", "consult", "## 1. 자문처 결정\n", "## 1. 자문처 결정\n\n자문 세션은 다 쓰면 정리는 운영자 몫이다.\n"),
+    ("watching-spawn-failure-performs-unit-readded", "watching", "## 스폰 후 대기 — 유휴와 이벤트 기상\n", "## 스폰 후 대기 — 유휴와 이벤트 기상\n\n확정 실패는 담당 단위를 직접 수행한다.\n"),
+    ("fleet-review-round-3-signal-readded", "fleet-review", "## Rounds\n", "## Rounds\n\nA third round is a signal to re-diagnose the cause or re-scope the PR.\n"),
     ("wake-stay-until-merge-readded", "wake", "## Done\n", "## Done\n\nAfter READY, fix the findings sent to you and stay in the pane until mergewake merges the PR and reaps it.\n"),
     ("wake-blocked-after-ready-readded", "wake", "## Rules\n", "## Rules\n\nAfter READY is recorded, a wait timeout becomes a `blocked` event.\n"),
     ("ops-blocked-after-ready-readded", "ops", "## Invariants (all references)\n", "## Invariants (all references)\n\nAfter READY is recorded, a wait timeout becomes a `blocked` event.\n"),
@@ -796,11 +803,17 @@ for label, doc, anchor, new in injections:
     mutated = dict(docs)
     mutated[doc] = docs[doc].replace(anchor, new, 1)
     expect_red(label, mutated, refs)
+    if label in {
+        "consult-operator-closes-pane-readded",
+        "watching-spawn-failure-performs-unit-readded",
+        "fleet-review-round-3-signal-readded",
+    }:
+        print(f"RED injected mutant {label}")
     count += 1
 
 # Injected mutants for the retired relay fallback and stale CI/PR claim.
 old_file_fallback = docs["relay"].replace(
-    "— 부모 레인으로 `panewire emit --kind lane.event --lane <parent-lane> --type report --text '<report summary>'` 를 보낸다",
+    "— 부모 레인으로 `panewire emit --kind lane.event --lane <parent-lane> --type info --text '<report summary>'` 를 보낸다",
     "— 파일 인박스 `~/work/herdr-inbox/` 사용",
     1,
 )

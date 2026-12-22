@@ -242,7 +242,7 @@ assert spawn_stale_readded != spawn_text, (
 )
 
 relay_carveout_removed = re.sub(
-    r"(?s)🔴 \*\*예외 — 후속 라운드·보충 지시.*?초기 브리프 주입에만 해당한다\.\n",
+    r"(?s)\*\*예외 — 후속 라운드·보충 지시.*?초기 브리프 주입에만 해당한다\.\n",
     "",
     relay_text,
     count=1,

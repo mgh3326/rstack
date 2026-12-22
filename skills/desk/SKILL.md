@@ -194,7 +194,7 @@ For a respawn, name the new task id on the old task and the old task id on the n
 step 3 does for a design session:
 
 ```sh
-handoffkeep doc put --key brief/<date>/<job> --kind note --file <brief>
+handoffkeep doc put --key brief/<date>/<job> --kind brief --task <id> --file <brief>
 ```
 
 **Prevents:** design sessions read only hk, so a fix, workaround or respawn the desk knew of but did
