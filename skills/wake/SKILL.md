@@ -269,7 +269,9 @@ for the ticket fields. Changed here: the tracker is hk, and evidence is pinned t
    event: `SPAWNED` when the request landed, or exactly one `SPAWN_FAILED` when it ended without
    landing; a parked request sends no notice. Name that signal before ending the turn (`ops`
    §Invariants). A refusal is read from its exit code (panewire `docs/config.md`); it is never a reason
-   to replay the request with changed flags, to file a new job id, or to launch the task another way.
+   to replay the request with changed flags, to file a new job id, or to launch the task another way —
+   §On spawn failure's way back is the one exception for a new job id, and only after the tool fix
+   reads `deployed`.
 6. **Landing proof.** `ACCEPTED job=… request=…` confirms only the hub's reservation; it proves nothing
    about a pane. The owner lane's `SPAWNED` event alone is landing proof. The hk task claim is a second
    proof that also covers the brief: the executing node claims the task only after the brief is
@@ -293,7 +295,8 @@ for the ticket fields. Changed here: the tracker is hk, and evidence is pinned t
    `docs/hub-spawn-operations.md` §Request states a client reads, §Parked, §Time limit; #372, hk 3676),
    so take §On spawn failure. A hand-over the hub makes on its own stays inside its own queue and
    sends no notice; an ended attempt resumes only from a replay of the saved request, and this session
-   never replays.
+   never replays. §On spawn failure's way back is the one exception — a new submission under a new
+   job id after the fix, never a replay of the saved request.
 
    While the hub reports `reconciling` it keeps ownership and sends no `SPAWN_FAILED`: wait for a
    terminal event; never launch another way or replay as a retry.
@@ -353,19 +356,55 @@ comment the refusal on the task and ESC the same way, never a replay.
   an order (`lane.event --type order`) — spawn failures and stuck spawns to `panewire-design`; lost reviews,
   exhausted review retries and review holds to `mergewake-design`. Only when the tool's lane has no session open
   does the fault go to the desk, which files the task against the tool (`desk` §Spawn failure; decision 113).
-- **Do not retry on the same task.** Step 6's read-only checks are the only way to look at a request:
-  never replay the request with changed flags and never file a new job id. The hub holds the job and
-  task reservation until the request ends — except a `retryable` attempt, which releases it while the
-  request stays the hub's (§The loop step 6) — so a caller-side attempt only starts what the queue did
-  not choose.
+- **Do not retry before the cause is fixed.** Step 6's read-only checks are the only way to look at a
+  request: never replay the request with changed flags and never file a new job id before the cause is
+  fixed — the way back below is the one exception — and no host or model hopping. The hub holds the
+  job and task reservation until the request ends — except a `retryable` attempt, which releases it
+  while the request stays the hub's (§The loop step 6) — so a caller-side attempt only starts what the
+  queue did not choose.
 - **Never launch with `herdr agent start` or any other route.**
+- **The way back — one respawn after the fix (operator decision 633).**
+  - **Who:** whoever handles the owner lane's spawn failures at that moment — the job's owning
+    design session while one is open on its lane, else the desk while it has none (`wake`
+    §Authority) — without asking the operator. The desk keeps `--owner <the job's recorded owner
+    lane>` so later events stay in that lane. The respawn is one per task, not one per handler:
+    before submitting, read the task's comments; a comment that records the respawn means it is
+    used. Write that comment (decision 633, tool task, new job id) before the submit and add the
+    request id after `ACCEPTED`.
+  - **When:** the tool lane's task for the cause reads `deployed` in
+    `handoffkeep tasks show <tool task>`; `merged`, a report or a message is not enough, and a
+    refusal before `ACCEPTED` whose cause is in the tool counts the same as a `SPAWN_FAILED`. The
+    order that filed the fault with the tool lane asks it to send the owner lane an `order` naming
+    the blocked task when the cause task reads `deployed`; that order is the wake signal, and
+    `handoffkeep tasks show <tool task>` is the check.
+  - **How:** once, on the same hk task, a new submission — the step 5 spawn with `-l <new job id>`:
+    `<job>-r2`, or `hk-<task id>-r2` when `<job>-r2` is longer than 32 characters, the same id for
+    job, brief key and report path; `-p hk:doc/brief/<date>/<new job id>` where the brief is stored
+    again with the job id and report path changed; `-c` the same worktree brought up to date with
+    `origin/main` by merge and pushed (`git -C <worktree> push origin wk/<slug>` — an unpushed
+    branch is refused, rc 81); `--task <id>`, `--owner <owner lane>`,
+    `--report ~/work/herdr-inbox/jobs/<new job id>/report.md`, `-m auto --host auto`; the step 5
+    preview, then submit once — never a replay of the old request.
+  - **What it records on the task:** at the first failure, `next:` and `trigger: hk <tool task>
+    deployed`, plus the edge `handoffkeep tasks relate <tool task> --kind blocks --other <task>`;
+    at the respawn, a comment with decision 633, the deployed tool task, the new job id and the
+    request id.
+  - **A second failure:** comment it, put both request ids on a task in the tool's project (the same
+    task if it is the same cause) and order the tool lane; the session makes no third attempt, also
+    after another deploy, without the operator's word. The `trigger:` line and the respawn default
+    are for the first failure only: the comment says the earlier trigger no longer applies.
+  - **A cause that is not in a tool** (a bad brief, a login screen) has no way back here; it stays
+    with the ESC.
 - **Comment the request id, rc, stage and reason on the task:**
   `handoffkeep tasks comment <id> --body 'spawn failed request=<request_id> rc=<rc> stage=<stage> reason=<reason>'`.
 - **Emit ESC `--type decision` to the owner lane** — the job's recorded `--owner`: the design
-  session's lane, or `operator-desk` for a job the desk spawned (§The loop step 5) — then stop on that ticket:
+  session's lane, or `operator-desk` for a job the desk spawned (§The loop step 5) — then stop on that ticket.
+  The `--text` default is `wait for hk <tool task> deployed, then respawn once` on the first
+  failure whose cause is in the tool, `wait for the operator` on the second, and stays `wait` for
+  any other cause:
   ```sh
   panewire emit --kind lane.event --lane <owner-lane> --type decision --event-id <job>-spawn-failed \
-    --text '[<job>] ESC | spawn failed request=<request_id> rc=<rc> stage=<stage> reason=<reason> | options: fix and respawn/drop | default: wait'
+    --text '[<job>] ESC | spawn failed request=<request_id> rc=<rc> stage=<stage> reason=<reason> | options: fix and respawn/drop | default: wait for hk <tool task> deployed, then respawn once'
   ```
 
 ## Merge gate

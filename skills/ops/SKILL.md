@@ -89,7 +89,8 @@ open; the lead never deploys or performs the live mutation.
   saved spawn request after a lost response that is not `failed` or `retryable`
   (on `failed` or `retryable` never replay; `wake` §On spawn failure). The no-retry
   rules in `wake` §On spawn failure and `desk` §Spawn failure cover only
-  what they name: a new spawn attempt.
+  what they name: a new spawn attempt before the cause is fixed; the one
+  exception after the fix is the way back in `wake` §On spawn failure.
 
 ## Routing table
 

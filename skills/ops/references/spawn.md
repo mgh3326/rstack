@@ -104,7 +104,8 @@ mergewake reap 이 한다.
 - 감시는 `agent_status` **전이 기반**(working→비working 전이를 본다). kiro/agy는 status
   플랩(작업 중 idle/done 오표시) — 완료 판정은 상태가 아니라 **산출물/화면 마커**(PR URL·
   최종보고·inbox 파일)로. 스폰 landing 은 hub 스폰 상태와 hk task 클레임으로 증명한다(`wake` loop step 6).
-  스폰 실패는 자동 재스폰하지 않는다(`wake` §On spawn failure, desk 는 `desk` §Spawn failure).
+  스폰 실패는 원인 수정 전까지 자동 재스폰하지 않는다 — 유일한 예외는 `wake` §On spawn failure 의
+  way back 이다(`desk` 는 `desk` §Spawn failure).
 - herdr 공식 시맨틱(0.8 번들 스킬, `herdr --skill` 이 정본): **`done` = 미열람 idle**
   (백그라운드 완료 후 아직 UI 에서 안 봄; CLI read 는 seen 처리 안 함) — done/idle 은 같은
   비-working 상태다. 특정 문자열 대기는 반복적인 read 루프 대신
@@ -119,8 +120,9 @@ mergewake reap 이 한다.
 jobs mine --lane <owner 레인> --json`. 셋 다 panewire 자체 자격으로 hk 와 hub 의 job 목록을 읽으며, 직접 hub
 를 호출하지 않는다. 관찰하려고 5단계 제출 명령을 다시 실행하지 않는다 — 다시 제출이고, `retryable` 로
 끝난 요청이면 그 재제출이 시도를 이어 간다. 실패 통지는 `SPAWN_FAILED` 하나이고, 요청이 착지 없이 끝났거나
-(`failed`·`refused`·`given_up`) 시도가 `retryable` 로 끝났다는 뜻이므로 같은 요청을 다른 flag 로 다시 내거나
-새 잡 id 를 만들지 않는다(`wake` §On spawn failure).
+(`failed`·`refused`·`given_up`) 시도가 `retryable` 로 끝났다는 뜻이므로 같은 요청을 다른 flag 로 다시 내지
+않는다. 원인 수정 전에는 새 잡 id 도 만들지 않으며, 수정 뒤 한 번의 재스폰은 `wake` §On spawn failure
+의 way back 하나다.
 
 `panewire spawn status <request_id>` 도 읽기 전용이다 — 제출하지 않는 GET 한 번이고, request·state·reason·`next_check_at`·`expires_at`·rc·stage·job 을 출력하며(`--json`) exit 로 상태를 읽는다: 0 succeeded·landed, failed·retryable·refused 는 hub 의 rc(기록이 없으면 81), 84 cancelled·given_up, 75 deadline_exceeded, 91 parked, 85 그 밖의 in-flight 또는 unknown 상태.
 
