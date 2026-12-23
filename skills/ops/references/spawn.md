@@ -135,8 +135,8 @@ visible 큐 표시와 `herdr agent read <pane> --source recent-unwrapped --lines
 둘 다 본다. visible 화면에서 밀려나도 transcript 에는 남고, 큐 대기 중 주입은 `recent-unwrapped` 에
 아직 안 보이므로 한쪽만 보면 미착지로 오판한다. visible 의 `Pasted text` 칩도 queued 양성 증거지만,
 `working` 단독은 콜드 부트 중에도 나오므로 착지 증거가 아니다. 큐 표시 원문은 하네스마다 다르다 —
-하네스별 칩·푸터의 정본은 `relay.md` §3-2 표다. 양성 증거가 없을 때만 새 prompt 파일로 panewire 를
-통해 최대 한 번 재주입한다(확인 관찰이 확정 음성이어야 한다).
+하네스별 칩·푸터의 정본은 `relay.md` §3-2 표다. 양성 증거가 없으면 브리프를 다시 주입하지 않는다. `wake` loop step 6 **Missing claim** 을 따른다 —
+읽기 전용 확인, hk task 코멘트, owner 레인에 ESC `--type decision`, 그리고 대기.
 
 **panewire 의 `OK … landed=yes` 도, herdr 의 정상 JSON 응답도 착지 증거가 아니다** — 콜드 스타트
 실측 4회 중 3회 유실(자동 응답은 정상이었지만 실제 화면에는 브리프가 표시되지 않은 채 워커가

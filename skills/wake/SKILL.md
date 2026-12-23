@@ -384,9 +384,10 @@ All must hold for head `$H`:
   resumes the missing pass); this is not a fix-worker job.
 - **No unresolved critical/high finding.** A resolved finding stays resolved, and a critical/high
   closed by a dismissal with evidence is the repo's design session's call to accept (the desk's while
-  that repo has no design session open), not a reason for a new head. Every review thread is
-  fixed, dismissed with a reason, or deferred to a task, and
-  replied to; medium/low never block on their own.
+  that repo has no design session open), not a reason for a new head. Every review finding is
+  fixed, dismissed with a reason, or deferred to a task, and answered by its line in the round's
+  `Mergewake-Dispositions:` block, with no reply per thread (`fleet-review` §Triage rubric);
+  medium/low never block on their own.
 - **Public repo leak scan:** not enforced by mergewake (hk 2793). The author keeps the diff free
   of secrets, internal hostnames or addresses, real pane ids, lane-private names, account ids,
   trading wording and committed build output. One lane name is allowed: the opening session's own

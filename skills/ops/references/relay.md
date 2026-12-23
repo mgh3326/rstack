@@ -48,8 +48,8 @@
 | 주체 | 결정·기록하는 것 | 결정하면 안 되는 것 |
 |---|---|---|
 | 상류 분석 세션 | 문제·AC, 근거와 exact ref, 운영자 승인 범위, 모름, 예상 변경 표면, mutation 가능성, `T 제안`과 근거 | 최종 grade, quota pool, worker 모델, merge 권한 |
-| 디자인 세션 | authoritative T 재판정, grade와 근거(task 제목 표식), spawn mode, worktree·정지점 | 다른 lane job 동시 소유 |
-| 운영자 | 정책 예외, destructive/live/deploy | 일상적 배정 |
+| 디자인 세션 | authoritative T 재판정, grade와 근거(task 제목 표식), spawn mode, worktree·정지점, 자기 repo 의 deploy (`wake` §Authority) | 다른 lane job 동시 소유 |
+| 운영자 | 정책 예외, destructive/live (목록: hk:doc `policy/operator-not-a-gate`) | 일상적 배정 |
 
 - **상류의 T는 제안일 뿐이다** — 위 항목 5에는 반드시 `T 제안: Tn (근거: …)` 형식으로 쓰고,
   최종 판정은 디자인 세션이 서명한다(surface-derived floor는 `wake` §Tier — 상류 제안보다
