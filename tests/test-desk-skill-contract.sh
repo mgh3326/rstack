@@ -74,7 +74,9 @@ REQUIRED = [
     # blocks edge is recorded, and a desk-owned job takes the same one respawn via wake.
     ("desk", "## Spawn failure", "trigger-deployed", r"trigger: hk <tool task> deployed"),
     ("desk", "## Spawn failure", "tool-task-blocks-edge", r"handoffkeep tasks relate <tool task> --kind blocks --other <task>"),
-    ("desk", "## Spawn failure", "desk-owned-respawn", r"the desk makes the same one respawn by `wake` §On spawn failure"),
+    ("desk", "## Spawn failure", "tool-order-deployed-ask", r"the order asks it to send the owner lane an `order` naming the blocked task when the cause task reads `deployed`"),
+    ("desk", "## Spawn failure", "desk-owned-respawn", r"a job whose owner lane has no session open, or that the desk owns, the desk makes the same one respawn by `wake` §On spawn failure"),
+    ("desk", "## Spawn failure", "refused-no-request-id", r"A submission refused before `ACCEPTED` has no request id: a tool cause takes the same steps, and the comment records the exit code and reason"),
     ("desk", "## Spawn failure", "no-replay-exception-pointer", r"the one exception is the way back in `wake` §On spawn failure"),
     ("desk", "## Decisions", "resolve-same-turn", r"An answer given in chat is resolved in hk in the same turn"),
     ("desk", "## Decisions", "reuse-request", r"Asking again reuses the same request"),

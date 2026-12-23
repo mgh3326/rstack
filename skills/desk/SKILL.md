@@ -133,11 +133,15 @@ On one `SPAWN_FAILED` — the request ended without landing (`failed`, `refused`
 `retryable`; `ops` spawn §4-2):
 
 1. Read the request id, reason and saved pane screen in the job directory once, and comment the
-   request id and reason on the task.
+   request id and reason on the task. A submission refused before `ACCEPTED` has no request id: a
+   tool cause takes the same steps, and the comment records the exit code and reason.
 2. **File a task against the tool and stop** when the cause is in the tool; put the evidence paths on
-   that task, then comment the blocked task: `next:` to resume it, `trigger: hk <tool task> deployed`,
-   plus the edge `handoffkeep tasks relate <tool task> --kind blocks --other <task>`. For a job the
-   desk owns, the desk makes the same one respawn by `wake` §On spawn failure when the trigger holds.
+   that task, order the tool lane — the order asks it to send the owner lane an `order` naming the
+   blocked task when the cause task reads `deployed` — then comment the blocked task: `next:` to
+   resume it, `trigger: hk <tool task> deployed`, plus the edge
+   `handoffkeep tasks relate <tool task> --kind blocks --other <task>`. For a job whose owner lane
+   has no session open, or that the desk owns, the desk makes the same one respawn by `wake` §On
+   spawn failure when the trigger holds.
 3. **A cause that is not in the tool gets no tool task and no trigger** (a bad brief, a login screen
    the desk cannot fix): leave the blocked task a `next:` line naming the fix, and take it to the
    operator through `ops` decision-request (`desk` §Decisions) with the request id, reason and evidence
