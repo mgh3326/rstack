@@ -32,7 +32,7 @@ This session is not for repo code (the owning design session), deploys (the owni
 
 - Until hk 3964 deploys the `research` task kind, give the experiment task the `[exp]` title prefix; after deployment, create it with `--kind research`.
 - Check quota first. The operator approves the run count per experiment. Pin each rung with `--override-reason 'catalog experiment <doc>' --containment hk:<task>`. Use `--operator-request` only for consult_only rungs.
-- Use at most three experiment panes. Reap panes on the local host after the run; request operator-desk or the owning design session to reap panes on another host until the decision-22 ticket exists. A grade or ladder change still needs the operator's yes and a deviation ref.
+- Use at most three experiment panes. Reap panes on the local host after the run; request operator-desk or the owning design session to reap panes on another host until the decision-22 ticket exists. The close-out names every worktree the experiment created by host, path, branch and head SHA, and asks for its removal together with its local branch in the same turn: the owner of that host's cleanup gets one order holding the full list, and a worktree not on the list stays behind (operator A560, hk 9976). A grade or ladder change still needs the operator's yes and a deviation ref.
 - An `--operator-request` value must match `^[A-Za-z0-9._:/@-]{1,200}$`; a `#` makes the node drop the spawn.
 - The run task's grade marker must not exceed the pinned rung's grade.
 - Exclude hosts that lack a repository commit named in the brief.
