@@ -192,7 +192,7 @@ cmd 는 pane transport — panewire #286, hk 3330). 2026-11-07 실측에서 다�
 함정: 대상이 이미 working이면 상태 전이로 판별 불가(JSON·status 둘 다 무증거).
 auto-compact 직후/resume 상태 세션은 주입을 조용히 삼킴 — 유실 의심 시 재주입 헤더에
 `[재주입 — 이전 미션 유실]` 명시. 에이전트→디자인 세션 방향 보고는 send 금지(사용자 타이핑과
-충돌) — 부모 레인으로 `panewire emit --kind lane.event --lane <parent-lane> --type info --text '<report summary>'` 를 보낸다 (panewire@a702d068db071d7685d417401023b3c276089012 `emit.go:117-124,169-228`).
+충돌) — 부모 레인으로 `panewire emit --kind lane.event --lane <parent-lane> --type <info|blocked|decision> --text '<report summary>'` 를 보낸다: 조치가 필요 없는 보고만 `--type info`, 막혔다는 보고는 `--type blocked`, 결정 요청은 `--type decision` (`blocked`·`decision` 은 디자인 레인을 깨운다) (panewire@a702d068db071d7685d417401023b3c276089012 `emit.go:117-124,169-228`).
 
 ### 3-2. 하네스별 제출 마커 표 (측정한 것만)
 

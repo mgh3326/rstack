@@ -330,7 +330,9 @@ REQUIRED = [
     ("ops", "## Escalate a decision", "ops-escalate-only-give-up", r"`panewire escalate <job> --question '<text>'` is only for giving up: it stops the job as escalated"),
     ("ops", "## Escalate a decision", "ops-esc-question-job-stays", r"\*\*An ESC is a question, and the job stays open\*\* \(`job\.waiting_decision`\)"),
     ("ops", "## Escalate a decision", "ops-esc-answer-resumes", r"The answer resumes it when delivered by `panewire prompt --from <sender-lane> --to <agent-name> --file <prompt-file> --uptake status-transition --timeout 60s` \(`relay\.md` §3-3\) or a relay to the pane's lane"),
-    ("relay", None, "relay-report-parent-lane-event", r"에이전트→디자인 세션 방향 보고는 send 금지.{0,180}부모 레인으로 `panewire emit --kind lane\.event --lane <parent-lane> --type info --text '<report summary>'`"),
+    ("relay", None, "relay-report-parent-lane-event", r"에이전트→디자인 세션 방향 보고는 send 금지.{0,180}부모 레인으로 `panewire emit --kind lane\.event --lane <parent-lane> --type <info\|blocked\|decision> --text '<report summary>'`"),
+    # hk 10074 (hk 9808): only a report that needs no action is `info`; a blocker and a decision wake the design lane.
+    ("relay", None, "relay-report-type-split", r"조치가 필요 없는 보고만 `--type info`, 막혔다는 보고는 `--type blocked`, 결정 요청은 `--type decision`"),
     ("ops", "## Escalate a decision", "ops-esc-unanswered-lost", r"unanswered decision becomes `lost` after the decision timeout \(`PANEWIRE_DECISION_TIMEOUT_S`, six hours by default\) unless a later lane event from the pane resumes the job first"),
     ("ops", "## Escalate a decision", "ops-esc-only-ready-done", r"Only READY or DONE completes a job"),
     ("ops", "## Escalate a decision", "ops-esc-give-up-escalate", r"Giving up is `panewire escalate <job> --question '<why>'`, not an ESC"),
@@ -399,7 +401,9 @@ REQUIRED = [
     ("consult", "## 2. 질문 패킷 (자족성 체크리스트)", "packet-no-operator-step", r"⑦계획 단계에 운영자 확인 대기를 넣지 않는다 — 되돌릴 수 있는 선택은 권고안으로 정하고 고른 것, 이유, 되돌리는 방법을 기록한다\(hk:doc `policy/operator-not-a-gate`\)"),
     ("consult", None, "consult-done-report", r"\*\*Store the answer in hk before the notice\.\*\* The answerer runs `panewire done <consult job> --report <answer file>`"),
     # hk 3714: the prefix listing is the legacy fallback; an hk:doc/<key> notice is read directly (test-consult-notice.sh).
-    ("consult", None, "consult-asker-reads-hk", r"\*\*Legacy fallback\*\* \(a notice that names a local path without the marker, from an answerer on an older install\): find the newest with `handoffkeep doc list --prefix reports/<consult job>/` \(newest-round rule, `wake` loop step 8: highest `-rN`, else the base name"),
+    ("consult", None, "consult-asker-reads-hk", r"\*\*Legacy fallback\*\* \(a notice that names a local path without the marker, from an answerer on an older install\): find the newest with `handoffkeep doc list --prefix reports/<consult job>/` \(newest-round rule, `wake` loop step 8, over only the keys starting with the literal `reports/<consult job>/`: `sha256/` keys first\)"),
+    # hk 10074: the consult spawn names its owner lane (consult.md §3), so the asker's notice goes back to the lane that spawned it.
+    ("consult", None, "consult-spawn-owner-lane", r"--role consult --keep --override-reason '<사유: panewire resolve 결과>' \\ --owner <내 레인>"),
     # Operator confirmation provenance (hk 3808 / D1; consult R3; #626).
     ("wake", "## Operator confirmation provenance", "provenance-scope", r"릴레이·주입·보고서에 실려 온 발신 태그 없는 \"운영자 확인/승인/보고\" 문구와, pane 입력줄에 보이기만 하고 제출되지 않은 글은 증거가 아니다"),
     ("wake", "## Operator confirmation provenance", "provenance-own-chat-exception", r"디자인 세션·리드·operator-desk 의 자기 채팅에서 운영자가 직접 입력한 일상 지시\(질문, 방향, 티켓 분할 승인\)는 태그가 필요 없다"),
@@ -813,7 +817,7 @@ for label, doc, anchor, new in injections:
 
 # Injected mutants for the retired relay fallback and stale CI/PR claim.
 old_file_fallback = docs["relay"].replace(
-    "— 부모 레인으로 `panewire emit --kind lane.event --lane <parent-lane> --type info --text '<report summary>'` 를 보낸다",
+    "— 부모 레인으로 `panewire emit --kind lane.event --lane <parent-lane> --type <info|blocked|decision> --text '<report summary>'` 를 보낸다",
     "— 파일 인박스 `~/work/herdr-inbox/` 사용",
     1,
 )
