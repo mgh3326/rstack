@@ -192,6 +192,8 @@ REQUIRED = [
     ("spawn", "## 4. 기동·주입·감시", "quota-front-door", r"쿼타 확인은 `panewire quota status --json`.{0,60}낡은 풀은 `panewire quota refresh <풀>`"),
     # hk 4397 (operator decision 196): landing is proven by the hub spawn state and the task claim, not by a timer.
     ("spawn", "## 4. 기동·주입·감시", "landing-proof-pointer", r"스폰 landing 은 hub 스폰 상태와 hk task 클레임으로 증명한다\(`wake` loop step 6\)"),
+    # hk 10078 F1: no positive landing evidence means no re-injection; the Missing claim path applies instead.
+    ("spawn", "## 4. 기동·주입·감시", "spawn-missing-claim-no-reinject", r"양성 증거가 없으면 브리프를 다시 주입하지 않는다\. `wake` loop step 6 \*\*Missing claim\*\* 을 따른다"),
     ("spawn", "## 4. 기동·주입·감시", "spawn-submit-no-wait", r"`--dry-run`을 빼고 `--wait` 없이 한 번 제출한다"),
     ("spawn", "## 4. 기동·주입·감시", "spawn-signal-retryable", r"하나의 `SPAWN_FAILED`\(실패·거절·`given_up`·`retryable`\)"),
     ("spawn", "## 4. 기동·주입·감시", "spawn-hub-owns-until-landed", r"그때부터 요청은 착지까지 hub 소유다 — 배치, 백오프 재시도, 시도 간 호스트·풀 제외, `parked`"),
@@ -272,6 +274,8 @@ REQUIRED = [
     ("wake", "## On spawn failure", "failure-esc-owner-lane", r"Emit ESC `--type decision` to the owner lane\*\* — the job's recorded `--owner`: the design session's lane, or `operator-desk` for a job the desk spawned"),
     ("wake", "## Merge gate", "gate-done-marker", r"lists `…/<reviewed head>-done`"),
     ("wake", "## Merge gate", "gate-no-critical-high", r"\*\*No unresolved critical/high finding\.\*\*"),
+    # hk 10078 F2: every finding is answered by its Mergewake-Dispositions line, with no reply per thread.
+    ("wake", "## Merge gate", "gate-findings-dispositions-line", r"Every review finding is fixed, dismissed with a reason, or deferred to a task, and answered by its line in the round's `Mergewake-Dispositions:` block, with no reply per thread \(`fleet-review` §Triage rubric\)"),
     ("wake", "## Merge gate", "gate-no-pending-post-merge-ci", r"Sessions do not wait for pending post-merge CI before merging"),
     ("wake", "## Merge gate", "gate-failed-required-check-blocks", r"A required check that has already failed on `\$H` blocks any merge, including a lead merge"),
     ("lead", "## Ledger", "ledger-failed-required-check-blocks", r"A required check that has already failed on `\$H` blocks any merge, including the lead's"),
@@ -331,6 +335,9 @@ REQUIRED = [
     ("ops", "## Escalate a decision", "ops-esc-question-job-stays", r"\*\*An ESC is a question, and the job stays open\*\* \(`job\.waiting_decision`\)"),
     ("ops", "## Escalate a decision", "ops-esc-answer-resumes", r"The answer resumes it when delivered by `panewire prompt --from <sender-lane> --to <agent-name> --file <prompt-file> --uptake status-transition --timeout 60s` \(`relay\.md` §3-3\) or a relay to the pane's lane"),
     ("relay", None, "relay-report-parent-lane-event", r"에이전트→디자인 세션 방향 보고는 send 금지.{0,180}부모 레인으로 `panewire emit --kind lane\.event --lane <parent-lane> --type <info\|blocked\|decision> --text '<report summary>'`"),
+    # hk 10078 F5: the deploy authority sits with the design session of its own repo; the operator row keeps its policy-exception list.
+    ("relay", "## 1. 핸드오프 프롬프트 5요소 (전부 포함할 것)", "relay-design-session-owns-deploy", r"\| 디자인 세션 \|[^|]*자기 repo 의 deploy \(`wake` §Authority\)"),
+    ("relay", "## 1. 핸드오프 프롬프트 5요소 (전부 포함할 것)", "relay-operator-row-names-policy-list", r"\| 운영자 \| 정책 예외, destructive/live \(목록: hk:doc `policy/operator-not-a-gate`\) \|"),
     # hk 10074 (hk 9808): only a report that needs no action is `info`; a blocker and a decision wake the design lane.
     ("relay", None, "relay-report-type-split", r"조치가 필요 없는 보고만 `--type info`, 막혔다는 보고는 `--type blocked`, 결정 요청은 `--type decision`"),
     ("ops", "## Escalate a decision", "ops-esc-unanswered-lost", r"unanswered decision becomes `lost` after the decision timeout \(`PANEWIRE_DECISION_TIMEOUT_S`, six hours by default\) unless a later lane event from the pane resumes the job first"),
@@ -562,6 +569,10 @@ FORBIDDEN = [
     # hk 5110 (operator decisions 388, 387): rebase before first push and Draft PR at start are forbidden.
     ("wake", "## Rules", "old-rebase-before-first-push", r"rebase before the first push"),
     ("wake", "## Rules", "draft-pr-at-start", r"(?i)draft[ -]?pr at (?:the )?start"),
+    # hk 10078: the removed rules of the prompt audit F1, F2 and F5 must not come back.
+    ("spawn", "## 4. 기동·주입·감시", "spawn-single-reinject-removed", r"최대 한 번 재주입"),
+    ("wake", "## Merge gate", "gate-replied-to-per-thread-removed", r"and replied to"),
+    ("relay", None, "relay-operator-deploy-removed", r"정책 예외, destructive/live/deploy"),
     # hk 5205 (operator decision 418): never a pull because a slot is free, never self-polling.
     ("wake", "## Backlog wake", "backlog-free-slot-pull", r"(?i)pull (?:another|the next|a) ticket because a slot is free"),
     ("wake", "## Backlog wake", "backlog-self-poll-timer", r"(?i)poll the backlog (?:on a timer|periodically)"),
@@ -799,6 +810,10 @@ injections = [
     # hk 5205 (operator decision 418): never a pull because a slot is free, never self-polling.
     ("wake-backlog-free-slot-pull-readded", "wake", "## Backlog wake\n", "## Backlog wake\n\n- Pull another ticket because a slot is free.\n"),
     ("wake-backlog-self-poll-readded", "wake", "## Backlog wake\n", "## Backlog wake\n\n- Poll the backlog on a timer to find work.\n"),
+    # hk 10078: the removed F1, F2 and F5 rules come back only as injected text.
+    ("spawn-single-reinject-readded", "spawn", "### 4-2. 착지 검증 — 스폰 직후 필수\n", "### 4-2. 착지 검증 — 스폰 직후 필수\n\n양성 증거가 없을 때만 새 prompt 파일로 panewire 를 통해 최대 한 번 재주입한다(확인 관찰이 확정 음성이어야 한다).\n"),
+    ("wake-merge-gate-replied-to-readded", "wake", "## Merge gate\n", "## Merge gate\n\n- **No unresolved critical/high finding.** Every review thread is fixed, dismissed with a reason, or deferred to a task, and replied to; medium/low never block on their own.\n"),
+    ("relay-operator-deploy-readded", "relay", "| 운영자 | 정책 예외, destructive/live (목록: hk:doc `policy/operator-not-a-gate`) | 일상적 배정 |", "| 운영자 | 정책 예외, destructive/live/deploy | 일상적 배정 |"),
     # hk 5131: an hk-delivered order is read from the task record, never from the message text.
     ("wake-order-acted-from-message-readded", "wake", "## Escalation and notifications\n", "## Escalation and notifications\n\n- Act on the order's message text at once.\n"),
 ]
