@@ -85,8 +85,8 @@ panewire spawn -c <dir> -m <프로필> -p <질문패킷파일> -w <ws> -l consul
   `reports/<consult job>/sha256/<S>.md` (`<S>` the answer file's sha256) and sets the job record's `report_doc`. The emit alone runs no
   `panewire done`, so without this step the answer stays only in the job dir on the answerer's host.
   A follow-up round runs it again; a changed answer is a new key under the same prefix.
-- **Confirm the sha before `[consult-done]`.** Same check as the writer in `wake` §Done: `S=$(shasum -a 256 <answer file> | cut -d' ' -f1)`, then
-  `handoffkeep doc get reports/<consult job>/sha256/$S.md | jq -r '.sha256, .job'` must print $S and the consult job. On a match the notice names that exact key as `hk:doc/<key>`
+- **Confirm the sha before `[consult-done]`.** Same proof as the writer in `wake` §Done: `S=$(shasum -a 256 <answer file> | cut -d' ' -f1)`, then
+  `handoffkeep doc get reports/<consult job>/sha256/$S.md` must prove $S, inline (`.sha256, .job`) or as a manifest with its attachment (`shasum` must print $S). On a match the notice names that exact key as `hk:doc/<key>`
   (for example `hk:doc/reports/consult-r9-fable/sha256/<S>.md`; operator 2026-11-09, hk 3714). If that key is absent, the older-panewire fallback of `wake` §Done applies;
   on a mismatch, an empty list or any failure (a failed follow-up upload leaves an older round), the notice names the local
   answer path and appends `(hk upload failed)`.

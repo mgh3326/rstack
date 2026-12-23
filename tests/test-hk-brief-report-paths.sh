@@ -54,7 +54,7 @@ def check(d):
 
     # Worker Done: the writer proves the sha256 key, then names it exactly.
     done = flat(section(wake, "## Done"))
-    key_check = "`handoffkeep doc get reports/<job>/sha256/$S.md | jq -r '.sha256, .job'`"
+    key_check = "`handoffkeep doc get reports/<job>/sha256/$S.md > $T`"
     assert "--text '[<job>] READY | <pr> | hk:doc/reports/<job>/sha256/<S>.md'" in done, (
         "READY must name the exact key hk:doc/reports/<job>/sha256/<S>.md")
     assert key_check in done, "Done must prove the sha256 key with doc get (no listing)"
@@ -64,15 +64,19 @@ def check(d):
     assert done.find("`S=$(shasum") < done.find(key_check) < done.find("--type ready"), (
         "the key check must come after S is computed and before the READY emit")
     assert "hk:doc/reports/<job>/sha256/<S>.md" not in done[:done.find("`S=$(shasum")], "no READY text before the key check"
-    assert "Never name a key whose sha256 did not match the local file" in done
-    assert "`handoffkeep doc get <that key> | jq -r .sha256` equals $S, that exact key is the one to name" in done, (
-        "the writer fallback names the key only when its sha256 equals $S")
+    assert "Never name a key that did not prove." in done
+    assert "`jq -r .body $T | jq -r '.schema, .job_id, .report_sha256, .attachment_sha256'`" in done, "a manifest is proven by its fields"
+    assert "`handoffkeep attach get $S -o $A` followed by `shasum -a 256 $A` prints $S." in done, "a manifest is proven by its attachment's sha256"
+    assert "in place of `sha256/<S>.md`" in done, "the READY names the proven legacy key on the fallback branch"
+    assert "The document is one of two forms; prove the form you got." in done, "Done states both forms"
+    assert "prove that key the same way, with $S in place of the report digest" in done, (
+        "the writer fallback names only a key that proves")
     assert "doc list --prefix reports/<job>/" in done and done.find("doc list --prefix reports/<job>/") < done.find("--type ready"), (
         "the fallback listing comes before the READY emit")
     assert "pick the newest round by the newest-round rule, and compare" not in done, (
         "the writer never picks the newest round among all keys: it proves its own sha256 key")
     assert "(hk upload failed)" in done and "local path" in done, "READY must name the local-path fallback with (hk upload failed)"
-    assert "jq -r .sha256" in done and "shasum -a 256" in done, "the fallback compares doc get sha256 with shasum"
+    assert "jq -r '.sha256, .job' $T" in done and "shasum -a 256" in done, "the inline form is proven by sha256 and job"
     assert done.find("shasum -a 256") < done.find("--type ready"), "the sha256 comparison must come before the READY emit"
     assert not re.search(r"report= path|from the printed|basename of the", done), "no report= derivation rule may remain in Done"
     assert "panewire done <job> --report" in done, "the worker must end with panewire done <job> --report"
@@ -99,11 +103,13 @@ def check(d):
         "wake step 8: a reader with no key takes the newest sha256 key first")
     assert "SQL LIKE" in fw and "take the highest `-rN` among the keys with no further `/`" in fw, (
         "wake step 8 keeps the old rule as the fallback and the LIKE caveat")
+    assert "a list of exactly 100 rows may be cut short" in flat(loop), "wake step 8 must cap the listing: doc list has no cursor"
+    assert "`handoffkeep attach get <attachment_sha256> -o <file>`" in fw, "wake step 8 must read a manifest through its attachment"
     fc = flat(consult)
     i = fc.find("Confirm the sha before `[consult-done]`")
     assert i >= 0, "consult must have a sha-confirm step before [consult-done]"
     cn = fc[i:fc.find("The asking session reads", i)]
-    assert "jq -r '.sha256, .job'" in cn and "shasum -a 256" in cn, "consult sha step must name the sha check"
+    assert "`.sha256, .job`" in cn and "manifest" in cn and "shasum -a 256" in cn, "consult sha step must name both proofs"
     assert "(hk upload failed)" in cn and "local answer path" in cn, "consult sha step must name the (hk upload failed) fallback"
     assert "writer in `wake` §Done" in cn, "consult sha step must point to the writer check in wake §Done"
     # Every consult reader must name wake step 8's literal-prefix filter (LIKE `_` also matches `consult-api`).
@@ -135,12 +141,19 @@ print("PASS hk brief/report paths")
 # Required raw texts (single lines in the skill files): each must be present once, and deleting it must go RED.
 REQUIRED = [
     ("wake", "--text '[<job>] READY | <pr> | hk:doc/reports/<job>/sha256/<S>.md'", "ready-names-exact-key"),
-    ("wake", "`handoffkeep doc get reports/<job>/sha256/$S.md | jq -r '.sha256, .job'`", "writer-proves-sha256-key"),
+    ("wake", "`handoffkeep doc get reports/<job>/sha256/$S.md > $T`", "writer-fetches-sha256-key"),
+    ("wake", "`jq -r '.sha256, .job' $T` prints $S and <job>.", "writer-inline-proof"),
+    ("wake", "`jq -r .body $T | jq -r '.schema, .job_id, .report_sha256, .attachment_sha256'`", "writer-manifest-fields"),
+    ("wake", "`handoffkeep attach get $S -o $A` followed by `shasum -a 256 $A` prints $S.", "writer-manifest-attachment"),
+    ("wake", "The document is one of two forms; prove the form you got.", "writer-two-forms"),
+    ("wake", "in place of `sha256/<S>.md`", "ready-legacy-key-named"),
+    ("wake", "a list of exactly 100 rows may be cut short, so select nothing from it", "reader-listing-cap"),
+    ("wake", "`handoffkeep attach get <attachment_sha256> -o <file>`", "reader-manifest-attachment"),
     ("wake", "`S=$(shasum -a 256 ~/work/herdr-inbox/jobs/<job>/report.md | cut -d' ' -f1)`", "writer-computes-S"),
-    ("wake", "Never name a key whose sha256 did not match the local file.", "never-name-mismatch-key"),
-    ("wake", "`handoffkeep doc get <that key> | jq -r .sha256` equals $S, that exact key is the one to name.", "writer-fallback-old-rule"),
+    ("wake", "Never name a key that did not prove.", "never-name-unproven-key"),
+    ("wake", "prove that key the same way, with $S in place of the report digest.", "writer-fallback-old-rule"),
     ("wake", "if any is under `reports/<job>/sha256/`, take the one with the newest `created_at`", "reader-sha256-newest-created-at"),
-    ("consult", "`handoffkeep doc get reports/<consult job>/sha256/$S.md | jq -r '.sha256, .job'`", "consult-proves-sha256-key"),
+    ("consult", "`handoffkeep doc get reports/<consult job>/sha256/$S.md` must prove $S, inline (`.sha256, .job`) or as a manifest with its attachment", "consult-proves-sha256-key"),
     ("consult", "`S=$(shasum -a 256 <answer file> | cut -d' ' -f1)`", "consult-computes-S"),
 ]
 count = 0
@@ -183,6 +196,8 @@ def round_of(key):
 
 def select_reader_key(job, rows):
     prefix = f"reports/{job}/"
+    if sum(1 for k, _ in rows if like_match(prefix, k)) >= 100:
+        return None  # doc list returns at most 100 rows by key and has no cursor: a full page may be cut short
     keys = [(k, t) for k, t in rows if like_match(prefix, k) and k.startswith(prefix)]  # literal filter
     sha = [(k, t) for k, t in keys if k.startswith(prefix + "sha256/")]
     if sha:
@@ -213,11 +228,12 @@ FIXTURES = [
         (f"reports/pw-9994/sha256/{'c' * 64}.md", 9),
         ("reports/pw_9994/report.md", 1),
     ], "reports/pw_9994/report.md"),
+    ("a full 100-row listing may be cut short: select nothing", JOB,
+     [(f"reports/{JOB}/sha256/{i:064x}.md", i) for i in range(100)], None),
 ]
 for label, job, rows, want in FIXTURES:
     got = select_reader_key(job, rows)
     assert got == want, f"reader fixture '{label}': got {got!r}, want {want!r}"
-    count += 1
 print(f"PASS reader selection cases={len(FIXTURES)}/{len(FIXTURES)}")
 
 print(f"PASS mutants assertion-red={count}/{count}")
