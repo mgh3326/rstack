@@ -54,6 +54,7 @@ REQUIRED = [
     ("fleet", "## Experiments", "quota first and operator count", r"Check quota first\. The operator approves the run count per experiment"),
     ("fleet", "## Experiments", "pin and operator request", r"Pin each rung with `--override-reason 'catalog experiment <doc>' --containment hk:<task>`\. Use `--operator-request` only for consult_only rungs"),
     ("fleet", "## Experiments", "pane limit and reap", r"Use at most three experiment panes\. Reap panes on the local host after the run; request operator-desk or the owning design session to reap panes on another host until the decision-22 ticket exists"),
+    ("fleet", "## Experiments", "close-out names worktrees", r"The close-out names every worktree the experiment created by host, path, branch and head SHA, and asks for its removal together with its local branch in the same turn: the owner of that host's cleanup gets one order holding the full list"),
     ("fleet", "## Experiments", "grade ladder approval", r"A grade or ladder change still needs the operator's yes and a deviation ref"),
     ("fleet", "## Experiments", "operator request grammar", r"An `--operator-request` value must match `\^\[A-Za-z0-9\._:/@-\]\{1,200\}\$`; a `#` makes the node drop the spawn"),
     ("fleet", "## Experiments", "run grade bounded", r"The run task's grade marker must not exceed the pinned rung's grade"),
