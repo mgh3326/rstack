@@ -85,7 +85,7 @@ REQUIRED = [
     ("ops", "## Who does what", "merge-exception",
      r"The design session does not merge\. The one exception is merging the revert PR that mergewake `watch` opens for its own repo\. Only the lead merges directly \(`lead` §Ledger\)"),
     ("spawn", "## 4. 기동·주입·감시", "no-auto-respawn",
-     r"스폰 실패는 자동 재스폰하지 않는다\(`wake` §On spawn failure"),
+     r"스폰 실패는 원인 수정 전까지 자동 재스폰하지 않는다 — 유일한 예외는 `wake` §On spawn failure 의 way back 이다"),
     ("relay", "## 1. 핸드오프 프롬프트 5요소", "hk-task", r"hk task 연결"),
     ("relay", None, "relay-wake-handoff-pointer", r"`wake` §Escalation and notifications에 있다\. 요청 종류, 교차 레포 의존성, 미해결 전달 추적은 해당 절을 따른다"),
     ("relay", "### 3-1. 완료 통지·pane kind 분기 정본", "sender-checks",
@@ -111,6 +111,16 @@ REQUIRED = [
      r"Only when the tool's lane has no session open does the fault go to the desk, which files the task against the tool \(`desk` §Spawn failure; decision 113\)"),
     ("desk", "## Spawn failure", "design-does-not",
      r"A design session does not bring a tool fault to the desk while the tool's design lane has a session: it files the task in the tool's project and orders that lane \(operator decision 421, `wake` §On spawn failure\)"),
+    # hk 10244 (operator decision 633): the way back is stated once in wake §On spawn failure;
+    # ops, spawn and desk point to it and restate no part of the rule.
+    ("wake", "## On spawn failure", "wayback-stated-once",
+     r"The way back — one respawn after the fix \(operator decision 633\)"),
+    ("ops", "## Invariants (all references)", "wayback-pointer-ops",
+     r"the one exception after the fix is the way back in `wake` §On spawn failure"),
+    ("spawn", "### 4-2. 착지 검증 — 스폰 직후 필수", "wayback-pointer-spawn-42",
+     r"수정 뒤 한 번의 재스폰은 `wake` §On spawn failure 의 way back 하나다"),
+    ("desk", "## Spawn failure", "wayback-pointer-desk",
+     r"the one exception is the way back in `wake` §On spawn failure"),
 ]
 
 # (doc, row name, pattern on the flattened doc, text a mutant appends)
@@ -149,6 +159,11 @@ FORBIDDEN = [
     ("relay", "linear", r"Linear 이슈", "\n5. Linear 이슈 등록.\n"),
     ("wake", "old-grade-scale", r"\(S\+\.\.C\)", "\n**Grade** (S+..C) is the reasoning difficulty.\n"),
     ("relay", "old-grade-scale-relay", r"급\(S\+~C\)", "\n- 급(S+~C) 표식.\n"),
+    # hk 10244 (operator decision 633): the decision citation stays in wake §On spawn failure;
+    # the other files point to the rule instead of copying it.
+    ("ops", "wayback-decision-citation", r"operator decision 633", "\n(operator decision 633)\n"),
+    ("spawn", "wayback-decision-citation", r"operator decision 633", "\n(operator decision 633)\n"),
+    ("desk", "wayback-decision-citation", r"operator decision 633", "\n(operator decision 633)\n"),
 ]
 DIRECT_INJECT = "herdr agent prompt <pane> '[consult-done]"
 for doc in ("consult", "questions"):
