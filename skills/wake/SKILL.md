@@ -324,15 +324,14 @@ for the ticket fields. Changed here: the tracker is hk, and evidence is pinned t
    A session that needs the merged state — to spawn a blocked ticket, for example — reads it from hk
    or the PR. A later fix or a mergewake branch update moves the head, so read the merged head from
    the PR. Then check the report exists at its path outside the worktree
-   (harvest it from the pane first if not — a closed pane loses it); the record is hk. A follow-up
-   round is stored as `report-r<N>.md`. **Newest-round rule (the one statement; other files point here):**
+   (harvest it from the pane first if not — a closed pane loses it); the record is hk. A report is
+   stored under `reports/<job>/sha256/<S>.md`, `<S>` the sha256 of the uploaded file (an older install stores `reports/<job>/<name>`, and a follow-up as `report-r<N>.md`). **Newest-round rule (the one statement; other files point here):**
    first, if the READY or `[consult-done]` notice names a local path with `(hk upload failed)`, do not select from hk: read that
    local path on the worker's/answerer's own host if you are there, else report the answer unavailable and ask the sender to re-run
-   `panewire done` — never substitute an older hk round. A `[consult-done]` notice that names `hk:doc/<key>` selects nothing: read that key
-   with `handoffkeep doc get <key>`; if that get fails or its `job` field is not the consult job, the answer is unavailable: ask for a new
+   `panewire done` — never substitute an older hk round. A READY or `[consult-done]` notice that names `hk:doc/<key>` selects nothing: read that key
+   with `handoffkeep doc get <key>`; if that get fails or its `job` field is not the job the notice names, the answer is unavailable: ask for a new
    `panewire done`, never an older round, and do not close the task (`ops` `consult.md` §3; operator 2026-11-09, hk 3714).
-   Otherwise (READY, or a legacy `[consult-done]` naming a local path without the marker) list `handoffkeep doc list --prefix reports/<job>/`, keep only keys that start with the literal `reports/<job>/` and have no
-   further `/` (the prefix is a SQL LIKE, so `_` also matches another job's `-`), take the highest `-rN`, else the base name, and read it with
+   Otherwise (an older READY that names only the prefix, a legacy `[consult-done]` naming a local path without the marker, or a lost notice) list `handoffkeep doc list --prefix reports/<job>/`, keep only keys that start with the literal `reports/<job>/` (the prefix is a SQL LIKE, so `_` also matches another job's `-`); if any is under `reports/<job>/sha256/`, take the one with the newest `created_at`, else take the highest `-rN` among the keys with no further `/`, else the base name, and read it with
    `handoffkeep doc get <key>`. Once it exists, close
    the hk task. The mergewake daemon reaps the worker pane once it is `idle`/`done` and its
    job dir exists (last screen to hk document `screens/<job>/pane-screen.txt`; the job dir copy is scratch), and removes
@@ -733,16 +732,15 @@ Write ~/work/herdr-inbox/jobs/<job>/report.md — outside the worktree, so it do
 `git status`; do not delete it: PR URL, head SHA (`git ls-remote`), tests run with output,
 each finding and its disposition (fix, dismiss, defer). Then upload it with
 `panewire done <job> --report ~/work/herdr-inbox/jobs/<job>/report.md`: the record is the hk document
-under `reports/<job>/`, not the local file (after a fix round it is stored as `report-r<N>.md`). Do not derive a key
-from what `done` prints: it can print the supplied path on a duplicate or a failed upload. Then prove hk holds this report,
-not an older round: list `handoffkeep doc list --prefix reports/<job>/`, pick the newest round by the newest-round rule, and compare
-`handoffkeep doc get <that key> | jq -r .sha256` with `shasum -a 256 ~/work/herdr-inbox/jobs/<job>/report.md`. If the two sha256
-are equal, name the prefix. Then emit exactly once:
-panewire emit --kind lane.event --lane <parent-lane> --type ready --event-id <job>-ready --text '[<job>] READY | <pr> | hk:doc/reports/<job>/'
-If they differ, the list is empty, or any command fails (an upload warning, a failed later round, or a duplicate retry after a failed
-upload), emit READY with the local path `~/work/herdr-inbox/jobs/<job>/report.md` and append `(hk upload failed)`.
-Never name the hk prefix unless the newest round's sha256 matched the local report.
-Readers pick the round by the newest-round rule in `wake` loop step 8.
+under `reports/<job>/sha256/<S>.md`, `<S>` the sha256 of the file's bytes (panewire `docs/config.md` §Completion receipts). Do not derive a key
+from what `done` prints: it can print the supplied path on a duplicate or a failed upload. Compute the key after the last `panewire done`:
+`S=$(shasum -a 256 ~/work/herdr-inbox/jobs/<job>/report.md | cut -d' ' -f1)`, then prove hk holds this report:
+`handoffkeep doc get reports/<job>/sha256/$S.md | jq -r '.sha256, .job'` must print $S and <job>. That is the whole check: no listing and no round selection.
+If that key is absent (an older panewire stores by name), apply the old rule once: `handoffkeep doc list --prefix reports/<job>/`, keep the keys that start with the literal `reports/<job>/` and have no further `/`, take the highest `-rN`, else the base name; if `handoffkeep doc get <that key> | jq -r .sha256` equals $S, that exact key is the one to name.
+Never name a key whose sha256 did not match the local file. Otherwise, or if any command fails (an upload warning, a failed duplicate retry after a failed upload), emit READY with the local path `~/work/herdr-inbox/jobs/<job>/report.md` and append `(hk upload failed)`.
+On a match, write <S> out in full. Then emit exactly once:
+panewire emit --kind lane.event --lane <parent-lane> --type ready --event-id <job>-ready --text '[<job>] READY | <pr> | hk:doc/reports/<job>/sha256/<S>.md'
+Readers pick the key by the newest-round rule in `wake` loop step 8.
 After READY you are still the PR's author (`wake` §READY): fix the findings sent to you. After READY
 and after each findings reply, end your turn: the next findings, or the answer to an ESC, are typed
 into this pane and wake it. Do not wait on the inbox, poll the PR or monitor anything. Do not close
