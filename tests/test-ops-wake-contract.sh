@@ -843,6 +843,7 @@ injections = [
     ("wake-wayback-waits-operator-approval", "wake", "## On spawn failure\n", "## On spawn failure\n\n- The session waits for the operator's approval before it respawns.\n"),
     ("wake-wayback-third-attempt", "wake", "## On spawn failure\n", "## On spawn failure\n\n- After another deploy the session makes a third attempt on its own.\n"),
     ("wake-old-retry-same-task-readded", "wake", "## On spawn failure\n", "## On spawn failure\n\n- **Do not retry on the same task.**\n"),
+    ("wake-esc-fixed-default-readded", "wake", "## On spawn failure\n", "## On spawn failure\n\n--text '[job] ESC | default: wait for hk <tool task> deployed, then respawn once'\n"),
     ("wake-missing-claim-old-trigger-readded", "wake", "## The loop\n", "## The loop\n\nA landed job may be a brief that never reached the worker: the hub reported it spawned (`SPAWNED`, or a job record that exists) while the task stayed unclaimed.\n"),
     ("wake-missing-claim-softened-readded", "wake", "## The loop\n", "## The loop\n\nNever replay and do not re-inject the brief.\n"),
     ("wake-observe-rerun-readded", "wake", "## The loop\n", "## The loop\n\nTo observe a request that has not landed, rerun the identical step 5 command with `--wait --wait-timeout <d>`.\n"),
@@ -863,7 +864,7 @@ for label, doc, anchor, new in injections:
     assert docs[doc].count(anchor) == 1, f"fixture: anchor {anchor!r} not unique in {doc}"
     mutated = dict(docs)
     mutated[doc] = docs[doc].replace(anchor, new, 1)
-    if label == "relay-operator-deploy-readded":
+    if label in {"relay-operator-deploy-readded", "wake-esc-fixed-default-readded"}:
         failures = []
         for row_doc, heading, row, pattern in REQUIRED:
             scope = flat(section(mutated[row_doc], heading) if heading else mutated[row_doc])
@@ -873,8 +874,12 @@ for label, doc, anchor, new in injections:
             scope = flat(section(mutated[row_doc], heading) if heading else mutated[row_doc])
             if re.search(pattern, scope):
                 failures.append(row)
-        assert failures == ["relay-operator-deploy-removed"], f"fixture: relay mutant failing rows: {failures}"
-        print("RED injected mutant relay-operator-deploy-readded; only failing row: relay-operator-deploy-removed")
+        only_row = {
+            "relay-operator-deploy-readded": "relay-operator-deploy-removed",
+            "wake-esc-fixed-default-readded": "esc-fixed-default-removed",
+        }[label]
+        assert failures == [only_row], f"fixture: {label} mutant failing rows: {failures}"
+        print(f"RED injected mutant {label}; only failing row: {only_row}")
     expect_red(label, mutated, refs)
     if label in {
         "consult-operator-closes-pane-readded",
