@@ -333,7 +333,7 @@ for the ticket fields. Changed here: the tracker is hk, and evidence is pinned t
    local path on the worker's/answerer's own host if you are there, else report the answer unavailable and ask the sender to re-run
    `panewire done` — never substitute an older hk round. A READY or `[consult-done]` notice that names `hk:doc/<key>` selects nothing: read that key
    with `handoffkeep doc get <key>` and prove it: the report's digest D is the `<S>` of a `sha256/<S>.md` key, else the inline document's `.sha256` or the manifest's `report_sha256`. An inline document is proven when `.sha256` is D. A manifest (`jq -r .body` parses as `panewire.report-manifest.v1`) is read through `handoffkeep attach get <attachment_sha256> -o <file>`, and `shasum -a 256 <file>` must print D; if that get fails, the proof fails, or its `job` field is not the job the notice names, the answer is unavailable: ask for a new
-   `panewire done`, never an older round, and do not close the task (`ops` `consult.md` §3; operator 2026-11-09, hk 3714).
+   `panewire done`, never an older round, and do not close the task (`ops` `consult.md` §3; operator 2026-11-09, hk 3714). For a legacy name key, D comes from the document itself, so the proof shows only that the document is intact; that it is the sender's report rests on the writer's check in §Done when the notice named the key, and is unproven when the reader picked the key from a listing — say so when using the report.
    Otherwise (an older READY that names only the prefix, a legacy `[consult-done]` naming a local path without the marker, or a lost notice) list `handoffkeep doc list --prefix reports/<job>/`, which returns at most 100 rows by key with no cursor: a list of exactly 100 rows may be cut short, so select nothing from it and ask for a new `panewire done`. Otherwise keep only keys that start with the literal `reports/<job>/` (the prefix is a SQL LIKE, so `_` also matches another job's `-`); if any is under `reports/<job>/sha256/`, take the one with the newest `created_at`, else take the highest `-rN` among the keys with no further `/`, else the base name, prove it as above, and read it with
    `handoffkeep doc get <key>`. Once it exists, close
    the hk task. The mergewake daemon reaps the worker pane once it is `idle`/`done` and its
@@ -404,7 +404,7 @@ comment the refusal on the task and ESC the same way, never a replay.
   any other cause:
   ```sh
   panewire emit --kind lane.event --lane <owner-lane> --type decision --event-id <job>-spawn-failed \
-    --text '[<job>] ESC | spawn failed request=<request_id> rc=<rc> stage=<stage> reason=<reason> | options: fix and respawn/drop | default: wait for hk <tool task> deployed, then respawn once'
+    --text '[<job>] ESC | spawn failed request=<request_id> rc=<rc> stage=<stage> reason=<reason> | options: fix and respawn/drop | default: <the default above for this failure>'
   ```
 
 ## Merge gate
@@ -426,7 +426,7 @@ All must hold for head `$H`:
   that repo has no design session open), not a reason for a new head. Every review finding is
   fixed, dismissed with a reason, or deferred to a task, and answered by its line in the round's
   `Mergewake-Dispositions:` block, with no reply per thread (`fleet-review` §Triage rubric);
-  medium/low never block on their own.
+  medium/low never block on their own. A thread reply still counts (`fleet-review` §Triage rubric).
 - **Public repo leak scan:** not enforced by mergewake (hk 2793). The author keeps the diff free
   of secrets, internal hostnames or addresses, real pane ids, lane-private names, account ids,
   trading wording and committed build output. One lane name is allowed: the opening session's own

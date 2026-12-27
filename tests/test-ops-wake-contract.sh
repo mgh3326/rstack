@@ -295,12 +295,15 @@ REQUIRED = [
     ("wake", "## On spawn failure", "wayback-non-tool", r"A cause that is not in a tool\*\* \(a bad brief, a login screen\) has no way back here; it stays with the ESC"),
     ("wake", "## On spawn failure", "esc-default-tool-cause", r"The `--text` default is `wait for hk <tool task> deployed, then respawn once` on the first failure whose cause is in the tool, `wait for the operator` on the second"),
     ("wake", "## On spawn failure", "esc-default-other-cause", r"stays `wait` for any other cause"),
+    ("wake", "## On spawn failure", "esc-default-command-uses-default-above", r"--text '\[<job>\] ESC \| spawn failed request=<request_id> rc=<rc> stage=<stage> reason=<reason> \| options: fix and respawn/drop \| default: <the default above for this failure>'"),
     ("wake", "## The loop", "loop5-wayback-exception", r"§On spawn failure's way back is the one exception for a new job id, and only after the tool fix reads `deployed`"),
     ("wake", "## The loop", "loop6-wayback-exception", r"§On spawn failure's way back is the one exception — a new submission under a new job id after the fix, never a replay of the saved request"),
     ("wake", "## Merge gate", "gate-done-marker", r"lists `…/<reviewed head>-done`"),
     ("wake", "## Merge gate", "gate-no-critical-high", r"\*\*No unresolved critical/high finding\.\*\*"),
     # hk 10078 F2: every finding is answered by its Mergewake-Dispositions line, with no reply per thread.
     ("wake", "## Merge gate", "gate-findings-dispositions-line", r"Every review finding is fixed, dismissed with a reason, or deferred to a task, and answered by its line in the round's `Mergewake-Dispositions:` block, with no reply per thread \(`fleet-review` §Triage rubric\)"),
+    ("wake", "## Merge gate", "gate-thread-reply-counts", r"A thread reply still counts \(`fleet-review` §Triage rubric\)"),
+    ("wake", "## The loop", "legacy-name-key-proof-limits-provenance", r"For a legacy name key, D comes from the document itself, so the proof shows only that the document is intact; that it is the sender's report rests on the writer's check in §Done when the notice named the key, and is unproven when the reader picked the key from a listing — say so when using the report"),
     ("wake", "## Merge gate", "gate-no-pending-post-merge-ci", r"Sessions do not wait for pending post-merge CI before merging"),
     ("wake", "## Merge gate", "gate-failed-required-check-blocks", r"A required check that has already failed on `\$H` blocks any merge, including a lead merge"),
     ("lead", "## Ledger", "ledger-failed-required-check-blocks", r"A required check that has already failed on `\$H` blocks any merge, including the lead's"),
@@ -509,6 +512,7 @@ FORBIDDEN = [
     ("wake", None, "worker-runs-mergewake-review", r"(?i)(?<!not )run (?:once )?`[^`]*mergewake review"),
     ("wake", None, "skip-review-when-config-missing", r"(?i)config is missing, skip the review"),
     ("wake", None, "worker-round-3-old-ops-consult", r"(?i)stop patching and ask(?: for)? a consult one grade above (?:your own|your|its) seat in another family \(`ops` consult\)"),
+    ("wake", "## On spawn failure", "esc-fixed-default-removed", r"--text[^\n]*default: wait for hk <tool task> deployed, then respawn once"),
     # hk 4397 W21 (operator decision 196): hk 3917 item 1 fixed by hk 3925 (panewire v0.0.233); the omp-pin ban is removed.
     ("wake", "## The loop", "omp-pin-ban-esc-brief", r"(?i)do\s+not\s+pin\s+an\s+omp\s+rung"),
     ("wake", "## The loop", "grade-a-integrity-strong-profile", r"Grade A work on state machines, ledgers, idempotency or data integrity runs on a strong profile, not a waste-tier pick: until panewire can express this on the task, pass an explicit `-m <profile>` with `--override-reason`"),
@@ -851,7 +855,7 @@ injections = [
     # hk 10078: the removed F1, F2 and F5 rules come back only as injected text.
     ("spawn-single-reinject-readded", "spawn", "### 4-2. 착지 검증 — 스폰 직후 필수\n", "### 4-2. 착지 검증 — 스폰 직후 필수\n\n양성 증거가 없을 때만 새 prompt 파일로 panewire 를 통해 최대 한 번 재주입한다(확인 관찰이 확정 음성이어야 한다).\n"),
     ("wake-merge-gate-replied-to-readded", "wake", "## Merge gate\n", "## Merge gate\n\n- **No unresolved critical/high finding.** Every review thread is fixed, dismissed with a reason, or deferred to a task, and replied to; medium/low never block on their own.\n"),
-    ("relay-operator-deploy-readded", "relay", "| 운영자 | 정책 예외, destructive/live (목록: hk:doc `policy/operator-not-a-gate`) | 일상적 배정 |", "| 운영자 | 정책 예외, destructive/live/deploy | 일상적 배정 |"),
+    ("relay-operator-deploy-readded", "relay", "| 운영자 | 정책 예외, destructive/live (목록: hk:doc `policy/operator-not-a-gate`) | 일상적 배정 |", "| 운영자 | 정책 예외, destructive/live (목록: hk:doc `policy/operator-not-a-gate`) | 일상적 배정 |\n| 운영자 | 정책 예외, destructive/live/deploy | 일상적 배정 |"),
     # hk 5131: an hk-delivered order is read from the task record, never from the message text.
     ("wake-order-acted-from-message-readded", "wake", "## Escalation and notifications\n", "## Escalation and notifications\n\n- Act on the order's message text at once.\n"),
 ]
@@ -859,6 +863,18 @@ for label, doc, anchor, new in injections:
     assert docs[doc].count(anchor) == 1, f"fixture: anchor {anchor!r} not unique in {doc}"
     mutated = dict(docs)
     mutated[doc] = docs[doc].replace(anchor, new, 1)
+    if label == "relay-operator-deploy-readded":
+        failures = []
+        for row_doc, heading, row, pattern in REQUIRED:
+            scope = flat(section(mutated[row_doc], heading) if heading else mutated[row_doc])
+            if not re.search(pattern, scope):
+                failures.append(row)
+        for row_doc, heading, row, pattern in FORBIDDEN:
+            scope = flat(section(mutated[row_doc], heading) if heading else mutated[row_doc])
+            if re.search(pattern, scope):
+                failures.append(row)
+        assert failures == ["relay-operator-deploy-removed"], f"fixture: relay mutant failing rows: {failures}"
+        print("RED injected mutant relay-operator-deploy-readded; only failing row: relay-operator-deploy-removed")
     expect_red(label, mutated, refs)
     if label in {
         "consult-operator-closes-pane-readded",

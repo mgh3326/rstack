@@ -92,9 +92,9 @@ panewire spawn -c <dir> -m <프로필> -p <질문패킷파일> -w <ws> -l consul
   answer path and appends `(hk upload failed)`.
 - **The asking session reads the answer from hk** after the inbox item arrives (design and desk lanes are inbox-only, `watching.md` §Inbox wake line).
   A notice that names `hk:doc/<key>`: read that exact key with `handoffkeep doc get <key>` — no prefix listing, no newest-round selection.
-  If that get fails or its `job` field is not your consult job, the answer is unavailable: ask the answerer for a new `panewire done`, never an older round (operator 2026-11-09, hk 3714).
+  Prove it as in `wake` loop step 8 (including fetching and hashing a manifest attachment); if that get fails or proof fails, the answer is unavailable: ask the answerer for a new `panewire done`, never an older round. If its `job` field is not your consult job, the answer is also unavailable (operator 2026-11-09, hk 3714).
   A notice with `(hk upload failed)` means do not read hk (never an older round): the failure-marker check in the newest-round rule.
-  **Legacy fallback** (a notice that names a local path without the marker, from an answerer on an older install): find the newest with `handoffkeep doc list --prefix reports/<consult job>/` (newest-round rule, `wake` loop step 8, over only the keys starting with the literal `reports/<consult job>/`: `sha256/` keys first) and `handoffkeep doc get <key>`.
+  **Legacy fallback** (a notice that names a local path without the marker, from an answerer on an older install): find the newest with `handoffkeep doc list --prefix reports/<consult job>/` (newest-round rule, `wake` loop step 8, over only the keys starting with the literal `reports/<consult job>/`: `sha256/` keys first), then read and prove the key as in `wake` loop step 8.
 - 자문자는 답변 파일을 작성한 직후 §2 의 `[consult-done]` 통지를 실행한다(`panewire emit`).
   대기·기한 후 확인·착지 확인 분기는 **`relay.md` §3-1 정본**을 따른다.
 - 이벤트 수신 뒤 파일이 없으면 ①`herdr agent read <target> --lines 40`으로
@@ -115,10 +115,9 @@ panewire spawn -c <dir> -m <프로필> -p <질문패킷파일> -w <ws> -l consul
 
 - 자문 답변은 스폰 때 정한 `--report` 경로(`~/work/herdr-inbox/jobs/consult-<주제>/answer.md`)에
   쓰고(`panewire done --report` 의 입력이자 scratch), `panewire done` 으로 hk `reports/<consult job>/` 에 올린다(§3).
-  정본은 hk 다. 통지가 `hk:doc/<키>` 를 적었으면 그 키를 `handoffkeep doc get <키>` 로 바로 읽고(prefix 나열·최신 라운드 선택 없음,
-  get 실패나 다른 잡의 문서면 답 없음으로 보고 새 `panewire done` 을 요청한다 — 이전 라운드 금지), 통지에 `(hk upload failed)` 가 있으면 hk 를 읽지 않는다(최신 라운드 규칙의 실패 표지 확인).
+  정본은 hk 다. 통지가 `hk:doc/<키>` 를 적었으면 그 키를 `handoffkeep doc get <키>` 로 바로 읽고(prefix 나열·최신 라운드 선택 없음), `wake` loop 8단계와 같이 증명한다(매니페스트면 첨부를 가져와 해시 확인 — 증명 실패는 get 실패와 같이 답 없음으로 처리), 다른 잡의 문서면 새 `panewire done` 을 요청한다 — 이전 라운드 금지. 통지에 `(hk upload failed)` 가 있으면 hk 를 읽지 않는다(최신 라운드 규칙의 실패 표지 확인).
   마커 없이 로컬 경로만 적은 레거시 통지면 `handoffkeep doc list --prefix reports/<consult job>/` 로 나온 키를 최신 라운드 규칙(`wake` loop step 8: 리터럴 `reports/<consult job>/` 로 시작하는 키만 남긴 규칙)으로만 골라
-  `handoffkeep doc get <key>` 로 읽는다.
+  `wake` loop 8단계와 같이 읽고 증명한다(매니페스트면 첨부를 가져와 해시 확인; 증명 실패면 답 없음).
   스폰 없는 상존 세션 질의는 `session-questions.md` §1 경로를 쓴다.
 - 보고: 질문 요지 / 자문처(모델·계열·pane) / 핵심 답변 / 교차 자문 시 일치 여부 / **채택·
   기각과 그 이유는 질의 세션이 별도로 판단해 기록**.
