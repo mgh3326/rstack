@@ -116,6 +116,7 @@ REQUIRED = [
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-session-no-hand-close", r"세션은 끝난 pane 을 손으로 닫지 않는다\. `panewire reap --apply` 를 일상 회수로 돌리지도 않는다"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "temporary-close-pr-gate", r"`gh pr view <n> --json state` 가 OPEN 이 아니어야 하며"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "temporary-close-by-hand-keeps-pane", r"알림이 손으로 닫으라고 해도 pane 을 남긴다"),
+    ("spawn", None, "named-exception-row-lane-scoped", r"`panewire reap --lane <내 레인> --job <잡>` 미리보기, 실제 회수는 `--apply` 를 두 번째 단계로"),
     ("ops", "## Routing table", "ops-who-closes-row", r"\| Who closes a finished pane \| \[`reap\.md`\]\(references/reap\.md\) \| the node sweep closes it \(table §6-0\); mergewake closes no pane"),
     ("wake", "## Done", "done-panewire-closes-pane", r"Do not close the pane: panewire closes it after mergewake merges the PR"),
     ("wake", "## Harvest — the `[wake]` event", "harvest-session-closes-no-pane", r"Record why the lane is kept, or that its task is terminal and the node sweep will close its pane\. The session closes no pane\."),
@@ -571,6 +572,9 @@ FORBIDDEN = [
     ("wake", None, "design-does-not-deploy", r"(?i)the design session does not deploy"),
     ("wake", None, "deploys-go-to-desk", r"Deploys go to operator-desk"),
     ("wake", None, "owner-flag-desk-only", r"--owner operator-desk"),
+    # hk 11686 (mergewake r5082890577): the named-exception row never lists prune again; reap.md gives no rules for it.
+    ("spawn", None, "named-exception-row-prune", r"이름 있는 예외 회수.{0,120}panewire prune"),
+    ("spawn", None, "named-exception-row-old-job-only", r"이름 있는 예외 회수[^\n]{0,120}`panewire reap --job` \(`reap.md` §6-6\)"),
     ("ops", None, "installer-desk-only", r"spawned by and reporting only to operator-desk"),
     # hk 4416 / decision 223 / hk 4424: the ops domain overlay and the installer seat stay retired.
     ("ops", None, "domain-overlay-retired", r"AGENT_SKILLS_DOMAIN"),
@@ -871,6 +875,7 @@ injections = [
     ("wake-wayback-waits-operator-approval", "wake", "## On spawn failure\n", "## On spawn failure\n\n- The session waits for the operator's approval before it respawns.\n"),
     ("wake-wayback-third-attempt", "wake", "## On spawn failure\n", "## On spawn failure\n\n- After another deploy the session makes a third attempt on its own.\n"),
     ("wake-old-retry-same-task-readded", "wake", "## On spawn failure\n", "## On spawn failure\n\n- **Do not retry on the same task.**\n"),
+    ("spawn-named-exception-prune-readded", "spawn", "| 레인 감사 |", "| 이름 있는 예외 회수 (끝난 pane 은 노드 스윕이 닫는다) | `panewire reap --job` · `panewire prune` (`reap.md`) |\n| 레인 감사 |"),
     ("wake-esc-fixed-default-readded", "wake", "## On spawn failure\n", "## On spawn failure\n\n--text '[job] ESC | default: wait for hk <tool task> deployed, then respawn once'\n"),
     ("wake-missing-claim-old-trigger-readded", "wake", "## The loop\n", "## The loop\n\nA landed job may be a brief that never reached the worker: the hub reported it spawned (`SPAWNED`, or a job record that exists) while the task stayed unclaimed.\n"),
     ("wake-missing-claim-softened-readded", "wake", "## The loop\n", "## The loop\n\nNever replay and do not re-inject the brief.\n"),
