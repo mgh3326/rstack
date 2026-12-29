@@ -123,6 +123,7 @@ REQUIRED = [
     # hk 11746: the 48-hour close of a silent implementer (panewire hk 11700, operator decision 661).
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-silent-job-told-once", r"24시간 활동이 없으면 주인 레인에 닫을 시각과 함께 한 번 알린다"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-silent-job-closed-48h", r"노드 스윕: 마지막 활동 뒤 48시간, 그 알림 뒤 24시간보다 이르지 않게, 유휴일 때\. 답을 못 받은 질문이 있어도 닫는다 \|"),
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-silent-job-excludes-keep", r"\| 조용한 구현 워커 \(`--keep` 제외\): 살아 있거나 lost 이고"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-other-live-job-not-by-age", r"구현 워커가 아니거나, `--keep` 이다 \| 시각으로는 닫지 않는다"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "silent-close-notice-task-open", r"task 는 열린 채이고 그 task 에서 일하는 잡은 없다"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "stale-notice-open-pr-no-action", r"연결된 PR 이 OPEN 이다, 또는 PR 의 state 를 읽을 수 없다 \| 없다\. 작성자 pane 이므로 남긴다\. 사유 `task_bound` 만으로는 이 행이 아니다"),
