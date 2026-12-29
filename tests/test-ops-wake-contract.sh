@@ -104,11 +104,19 @@ REQUIRED = [
     ("wake", "## READY", "ready-keeps-author", r"\*\*the author stays the PR owner until merge, an explicit hand-off, or abandonment\*\*"),
     ("wake", "## READY", "ready-explicit-handoff", r"명시적 인계\*\*는 새 담당자를 이름으로 적은 같은 `hk task` 의 comment 와, 그 task 에서 수신자가 남긴 수락 comment 둘 다를 뜻한다\. 수신자가 같은 task 에서 수락하기 전까지 PR 작성자가 소유권을 유지한다\."),
     ("robin", None, "robin-handoff-points-to-ready-definition", r"An explicit hand-off requires the hk task comment and receiver acceptance defined in `wake` §READY\."),
-    ("reap", "### 6-1. 그 밖의 pane — 스폰한 주체가 거둔다", "reap-open-pr-author-never", r"열린 PR 의 작성자 pane 은 \*\*절대 회수하지 않는다\.\*\*"),
-    ("reap", "### 6-6. `panewire reap` — 끝난 pane 일괄 회수", "reap-apply-pr-state-gate", r"`--apply` 전에 미리보기의 각 job 에 연결된 PR 번호로 `gh pr view <n> --json state` 를 확인한다\. PR 이 `OPEN` 이면 그 job 을 적용 대상에서 빼고 pane 을 회수하지 않는다\. PR 이 `MERGED` 또는 `CLOSED` 인 job 만 계속 검토한다\."),
-    ("reap", "### 6-6. `panewire reap` — 끝난 pane 일괄 회수", "reap-no-pr-uses-existing-criteria", r"연결된 PR 이 없는 job 은 기존 회수 조건으로 계속 검토한다\."),
-    ("reap", "### 6-6. `panewire reap` — 끝난 pane 일괄 회수", "reap-uncertain-pr-state-keeps-pane", r"조회가 실패하거나 state 를 판독할 수 없으면 해당 job 을 적용 대상에서 빼고 pane 을 남긴다\."),
-    ("reap", "### 6-6. `panewire reap` — 끝난 pane 일괄 회수", "reap-open-pr-author-protected", r"열린 PR 의 작성자 pane 은 언제나 제외한다\."),
+    ("reap", "### 6-1. 닫지 않는 pane 과 이름 있는 예외", "reap-open-pr-author-never", r"열린 PR 의 작성자 pane 은 \*\*절대 회수하지 않는다\.\*\*"),
+    ("reap", "### 6-6. `panewire reap` — 이름 있는 예외만", "reap-apply-pr-state-gate", r"`--apply` 전에 미리보기의 각 job 에 연결된 PR 번호로 `gh pr view <n> --json state` 를 확인한다\. PR 이 `OPEN` 이면 그 job 을 적용 대상에서 빼고 pane 을 회수하지 않는다\. PR 이 `MERGED` 또는 `CLOSED` 인 job 만 계속 검토한다\."),
+    ("reap", "### 6-6. `panewire reap` — 이름 있는 예외만", "reap-no-pr-uses-existing-criteria", r"연결된 PR 이 없는 job 은 기존 회수 조건으로 계속 검토한다\."),
+    ("reap", "### 6-6. `panewire reap` — 이름 있는 예외만", "reap-uncertain-pr-state-keeps-pane", r"조회가 실패하거나 state 를 판독할 수 없으면 해당 job 을 적용 대상에서 빼고 pane 을 남긴다\."),
+    ("reap", "### 6-6. `panewire reap` — 이름 있는 예외만", "reap-open-pr-author-protected", r"열린 PR 의 작성자 pane 은 언제나 제외한다\."),
+    # hk 11686 (panewire node sweep): reap.md §6-0 is the one home of the closing table; the session closes nothing by hand.
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-interval-and-saved-screen", r"노드마다 5분 간격으로 돈다\. pane 을 닫기 전에 마지막 화면을 hk 문서 `screens/<job>/pane-screen\.txt` 에 먼저 남긴다"),
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-mergewake-closes-no-pane", r"\*\*mergewake 는 pane 을 닫지 않는다\.\*\*"),
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-open-pr-author-kept", r"\| 완료한 작성자: PR 이 열려 있거나, task 가 열려 있고 그 PR 에 묶여 있다 \| 닫지 않는다\. 아직 그 PR 의 작성자다 \|"),
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-session-no-hand-close", r"세션은 끝난 pane 을 손으로 닫지 않는다\. `panewire reap --apply` 를 일상 회수로 돌리지도 않는다"),
+    ("ops", "## Routing table", "ops-who-closes-row", r"\| Who closes a finished pane \| \[`reap\.md`\]\(references/reap\.md\) \| the node sweep closes it \(table §6-0\); mergewake closes no pane"),
+    ("wake", "## Done", "done-panewire-closes-pane", r"Do not close the pane: panewire closes it after mergewake merges the PR"),
+    ("wake", "## Harvest — the `[wake]` event", "harvest-session-closes-no-pane", r"Record why the lane is kept, or that its task is terminal and the node sweep will close its pane\. The session closes no pane\."),
     ("wake", "### Preservation evidence (refactors)", "preservation-template", r"\| Existing invariant \| Production entry point \| Executed evidence \|"),
     ("wake", "## BLOCKED", "no-fix-worker-while-alive", r"Do not spawn a fix worker while that attempt is alive"),
     ("wake", "## Rules", "brief-preservation-ref", r"preservation table \(`wake`\s+§READY, Preservation evidence\)"),
@@ -319,7 +327,7 @@ REQUIRED = [
     # desk's authority over its own repo and services; the desk only fills in when none is open.
     ("wake", "## Authority", "design-authority-r2", r"It holds the desk's authority over its own repo and services \(hk:doc `decision/2026-11-07/design-session-desk-authority`\): it orders and runs that repo's deploys"),
     ("wake", "## Authority", "design-receives-own", r"it receives that repo's ESC decisions, spawn failures and merge holds"),
-    ("wake", "## Authority", "design-never-direct-merges", r"It \*\*never direct-merges a feature PR\*\*: mergewake merges on review pass and reaps merged PRs' workers, and only a lead merges directly \(`lead` §Ledger\)"),
+    ("wake", "## Authority", "design-never-direct-merges", r"It \*\*never direct-merges a feature PR\*\*: mergewake merges on review pass \(it closes no pane\), and only a lead merges directly \(`lead` §Ledger\)"),
     ("wake", "## Authority", "design-judges-held-prs", r"It judges the PRs mergewake holds for its own repo .{0,40}accept, dismiss a finding with evidence, or send it back for review"),
     ("wake", "## Authority", "design-merges-revert", r"it merges the revert PR mergewake `watch` opens for its own repo"),
     ("wake", "## Authority", "design-no-approval-request", r"It sends the desk no approval request"),
@@ -571,7 +579,7 @@ FORBIDDEN = [
     ("wake", None, "design-lane-pane-text", r"otherwise the message arrives as pane text"),
     # hk 3750: pending post-merge CI does not block a merge, but an already-failed required check does.
     ("wake", "## Merge gate", "old-ci-not-a-merge-requirement", r"CI is not a merge requirement"),
-    ("reap", "### 6-1. 그 밖의 pane — 스폰한 주체가 거둔다", "reap-old-open-pr-author-rule", r"자문·머지 안 된 PR·실패 잡의 pane 은 \*\*만든 곳이 회수한다\.\*\*"),
+    ("reap", "### 6-1. 닫지 않는 pane 과 이름 있는 예외", "reap-old-open-pr-author-rule", r"자문·머지 안 된 PR·실패 잡의 pane 은 \*\*만든 곳이 회수한다\.\*\*"),
     ("relay", None, "relay-file-inbox-fallback-removed", r"에이전트→디자인 세션 방향 보고는 send 금지.{0,180}파일 인박스"),
     ("watching", None, "events-no-github-ci-integration-removed", r"panewire 소스에 GitHub/CI 통합 없음"),
     ("lead", "## Subagents", "lead-second-test-rule-removed", r"\*\*Implementers and verifiers run no `go test` on the lead's host except one single test\.\*\*"),
@@ -710,6 +718,23 @@ def check_done_ready(wake: str) -> None:
     assert n == 1, f"wake: ## Done must emit exactly one --type ready, found {n}"
 
 
+# hk 11686 (panewire node sweep): a skill never says again that mergewake closes or reaps a pane, or
+# that the spawner (or the requester) reaps a finished one. "mergewake closes no pane" is the allowed form.
+PANE_CLOSER_CLAIM = re.compile(
+    r"(?:mergewake|spawner|스폰한 (?:주체|쪽)|만든 곳)[^.|\n]{0,80}?(?:\breap(?:s|ed)?\b|\bcloses?\b|회수|거둔|닫)"
+    r"|not-a-job|spawner reaps|reaps merged PRs|요청자가 직접 닫는다"
+)
+ALLOWED_NO_CLOSE = re.compile(r"(?:mergewake )?closes no pane|mergewake 는 pane 을 닫지 않는다")
+
+
+def check_pane_closer_claims(texts: dict) -> None:
+    for name, text in texts.items():
+        scrubbed = ALLOWED_NO_CLOSE.sub("", text)
+        for m in PANE_CLOSER_CLAIM.finditer(scrubbed):
+            n = scrubbed.count("\n", 0, m.start()) + 1
+            assert False, f"{name}:{n}: says again that a pane is closed by mergewake or the spawner: {m.group(0)!r}"
+
+
 def check(d: dict, ref_texts: dict) -> None:
     check_links(d["ops"], ref_texts)
     check_emit_types({**d, **ref_texts})
@@ -718,6 +743,7 @@ def check(d: dict, ref_texts: dict) -> None:
     check_refs(ref_texts)
     check_design_session(d["wake"])
     check_done_ready(d["wake"])
+    check_pane_closer_claims({**d, **ref_texts})
     check_rows(d)
     joined_skills = "\n".join(all_skill_docs.values())
     for row, pattern in ROLE_RENAME_FORBIDDEN.items():
@@ -779,7 +805,7 @@ injections = [
     ("wake-old-hk-4256-rules", "wake", "## Rules\n", "## Rules\n\nUntil mergewake hk 4256 ships.\n"),
     ("wake-old-hk-4256-escalation", "wake", "## Escalation and notifications\n", "## Escalation and notifications\n\nUntil mergewake hk 4256 ships.\n"),
     ("wake-old-split-reason-hk-comment-readded", "wake", "## Settle before spawning\n", "## Settle before spawning\n\nUntil hk 9188 ships, record it as a comment on the hk task before the spawn.\n"),
-    ("reap-open-pr-author-reapable", "reap", "### 6-1. 그 밖의 pane — 스폰한 주체가 거둔다\n", "### 6-1. 그 밖의 pane — 스폰한 주체가 거둔다\n\n자문·머지 안 된 PR·실패 잡의 pane 은 **만든 곳이 회수한다.**\n"),
+    ("reap-open-pr-author-reapable", "reap", "### 6-1. 닫지 않는 pane 과 이름 있는 예외\n", "### 6-1. 닫지 않는 pane 과 이름 있는 예외\n\n자문·머지 안 된 PR·실패 잡의 pane 은 **만든 곳이 회수한다.**\n"),
     ("wake-old-dotfiles", "wake", "## Rules\n", "## Rules\n\nnever read real agent " + "dotfiles\n"),
     ("wake-omp-pin-ban-esc-brief-readded", "wake", "## The loop\n", "## The loop\n\nUntil hk 3917 item 1 is fixed, do not pin an omp rung for a brief that can end in an ESC.\n"),
     ("wake-grade-a-integrity-strong-profile-readded", "wake", "## The loop\n", "## The loop\n\nGrade A work on state machines, ledgers, idempotency or data integrity runs on a strong profile, not a waste-tier pick: until panewire can express this on the task, pass an explicit `-m <profile>` with `--override-reason`.\n"),
@@ -937,6 +963,23 @@ ref_mutants = [
 ]
 for label, ref_texts in ref_mutants:
     expect_red(label, docs, ref_texts)
+    count += 1
+# hk 11686: the new check goes RED on the old routing row (ops/SKILL.md:107 before this change) and on
+# each injected closing claim, on its own, not only through an unrelated row.
+OLD_OPS_ROW = "| Reap finished panes | [`reap.md`](references/reap.md) | mergewake reaps merged PRs' workers; the spawner reaps the rest with `panewire reap --lane`, preview then `--apply` |"
+NEW_OPS_ROW = "| Who closes a finished pane | [`reap.md`](references/reap.md) | the node sweep closes it (table §6-0); mergewake closes no pane; a session closes only a named exception, with the PR-state gate and the hk evidence check (§6-2, §6-6) |"
+assert docs["ops"].count(NEW_OPS_ROW) == 1, "fixture: routing row"
+old_row_ops = docs["ops"].replace(NEW_OPS_ROW, OLD_OPS_ROW, 1)
+assert "mergewake reaps merged PRs'" in old_row_ops
+_expect_red("pane-closer-old-ops-row-put-back", check_pane_closer_claims, {**docs, "ops": old_row_ops, **refs})
+count += 1
+for label, doc, anchor, new in (
+    ("pane-closer-mergewake-closes-injected", "wake", "## Done\n", "## Done\n\nmergewake closes the worker pane once it is idle.\n"),
+    ("pane-closer-spawner-reaps-injected", "ops", "## Routing table\n", "## Routing table\n\nthe spawner reaps a finished pane by hand.\n"),
+    ("pane-closer-requester-closes-injected", "consult", "## 1. 자문처 결정\n", "## 1. 자문처 결정\n\n다 쓴 자문 pane 은 요청자가 직접 닫는다.\n"),
+):
+    assert docs[doc].count(anchor) == 1, f"fixture: anchor {anchor!r} not unique in {doc}"
+    _expect_red(label, check_pane_closer_claims, {**docs, doc: docs[doc].replace(anchor, new, 1), **refs})
     count += 1
 broken = dict(docs)
 broken["ops"] = docs["ops"].replace("(references/reap.md)", "(references/reaping.md)", 1)

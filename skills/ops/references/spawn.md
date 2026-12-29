@@ -8,15 +8,14 @@
 | 스폰 | `panewire spawn` (`--dry-run` 미리보기, `--wait` 블로킹 대기) |
 | 완료·ESC 기록 | `panewire done <job> [--report P]` · `panewire escalate <job> --question '<text>'` |
 | 풀린 잡을 기존 pane 에 되묶기 | `panewire restore <job>` |
-| 회수 | `panewire reap` · `panewire prune` (`reap.md`) |
+| 이름 있는 예외 회수 (끝난 pane 은 노드 스윕이 닫는다) | `panewire reap --job` · `panewire prune` (`reap.md`) |
 | 레인 감사 | `panewire lanes-missing` |
 | 대상 찾기·이름 복구 | `panewire find <이름\|라벨> [--pane-only]` · `panewire name-sync [--apply]` |
 | 호스트·프로필 | `panewire hosts` · `panewire profiles` (`spawn-hosts.md`) |
 | 산출물 이동·정리 | `panewire artifacts move\|sweep` (`--apply` 없으면 미리보기) |
 
 panewire 에는 `round`·`joined`·`worktree-reap`·o3·takeover·grant·`--landing-strict` 가 없다 — tester
-라운드는 폐지됐고 review·landing 은 mergewake 몫이며, worktree 정리는 `panewire reap --worktrees` 와
-mergewake reap 이 한다.
+라운드는 폐지됐고 review·landing 은 mergewake 몫이며, worktree 정리는 mergewake 가 한다(`worktree_after` 뒤).
 
 ## 무인 실행·task 기록
 
@@ -69,12 +68,12 @@ mergewake reap 이 한다.
   escalation·consult_only rung 은 `--allow-escalation` 없이 자동 후보가 아니다. 추천 목록에서
   모델을 고르지 않는다.
 - 쿼타 확인은 `panewire quota status --json`(공유 쿼타는 handoffkeep 출처로 같은 출력에 나온다), 낡은 풀은 `panewire quota refresh <풀>`.
-- **워커의 `-c` 는 그 PR 의 worktree 다**(먼저 만든다) — mergewake reap 은 pane cwd 가 그 PR
-  worktree 인 것으로 워커를 찾는다. `-l` 은 잡 id 의 기본값이자 pane 이름이고 mergewake 는
-  `<jobs>/<pane 이름>` 이 있어야 닫으므로 `--job` 을 라벨과 다르게 주지 않는다.
+- **워커의 `-c` 는 그 PR 의 worktree 다**(먼저 만든다) — 노드 스윕은 이 worktree 를 열린 PR 과 대조해
+  작성자 pane 을 남기고, mergewake 는 머지 뒤 이 worktree 를 지운다. `-l` 은 잡 id 의 기본값이자 pane 이름이다.
+  `--job` 을 라벨과 다르게 주지 않는다.
 - workspace는 실행 host의 설정이 기본이다. `-w <label|id>`는 명시 override이며 label은 실행 host에서 id로 해석한다. 다른 host의 workspace id를 추측하지 않는다.
-- **`--owner <내 레인>` 을 항상 붙여라**(ROB-1206). `owner_lane` 으로 기록되어 회수
-  조회 키(`reap.md`)이자 worker 레인의 parent 가 된다. 빠뜨리면 `default` 로 들어가 네 워커를
+- **`--owner <내 레인>` 을 항상 붙여라**(ROB-1206). `owner_lane` 으로 기록되어
+  worker 레인의 parent 가 된다. 빠뜨리면 `default` 로 들어가 네 워커를
   다시 찾을 수 없고 완료 push 도 오지 않는다 — 2026-08-02 에 기록 22건이 전부 `default` 라 잔여
   세션 11개를 손으로 걷어냈다. `-L live|mock` 은 **실행 레인**이고 `--owner` 는 **스폰 주체**다.
 - **effort 는 인자로 준다** — 같은 모델도 effort 로 급이 바뀐다(실측: Luna Light 42 → Ultra 75).
