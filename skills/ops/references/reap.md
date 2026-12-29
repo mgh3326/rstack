@@ -4,7 +4,7 @@
 
 ### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본
 
-노드 스윕은 노드마다 5분 간격으로 돈다. pane 을 닫기 전에 마지막 화면을 hk 문서 `screens/<job>/pane-screen.txt` 에 먼저 남긴다. 스윕의 동작은 panewire 저장소 `docs/pane-sweep.md`(panewire@744bf197)가 정본이고, 이 표는 그 `Which rule closes a pane` 의 요약이다. **mergewake 는 pane 을 닫지 않는다.** 머지되면 hk task 를 `merged` 로 바꿔 구현 워커를 스윕 대상으로 만들고, 머지 뒤 main 의 CI 가 green 이면 worktree 와 branch 를 지운다(`reap.worktree_after` 는 그 위에 더하는 선택 지연이고 기본값은 0 이다).
+노드 스윕은 노드마다 5분 간격으로 돈다. pane 을 닫기 전에 마지막 화면을 hk 문서 `screens/<job>/pane-screen.txt` 에 먼저 남긴다. 스윕의 동작은 panewire 저장소 `docs/pane-sweep.md`(panewire@bb1a946c)가 정본이고, 이 표는 그 `Which rule closes a pane` 의 요약이다. **mergewake 는 pane 을 닫지 않는다.** 머지되면 hk task 를 `merged` 로 바꿔 구현 워커를 스윕 대상으로 만들고, 머지 뒤 main 의 CI 가 green 이면 worktree 와 branch 를 지운다(`reap.worktree_after` 는 그 위에 더하는 선택 지연이고 기본값은 0 이다).
 
 | Pane | 누가 닫고, 언제 |
 |---|---|
@@ -16,7 +16,8 @@
 | 다른 잡으로 교체된 잡 | 노드 스윕: working 이 아닌 첫 회차 |
 | `--keep` pane (구현 워커·리뷰어·자문) | 노드 스윕: 끝난 뒤 하루. PR 이 열려 있어도 닫으므로, PR 보다 오래 남아야 하는 작성자에는 `--keep` 을 주지 않는다 |
 | 스폰 실패 (`job.spawned` 없음). 뒤에 revoke·handoff·lost 된 것도 같다 | 노드 스윕: 마지막 이벤트 뒤 24시간 |
-| 조용한 잡: 살아 있거나 lost 이고, 열린 task 가 여전히 그 잡을 가리킨다 | 24시간 활동이 없으면 주인 레인에 한 번 알린다 (아래). 그 뒤에 스윕이 닫는지와 시각은 panewire 문서가 정한다 |
+| 조용한 구현 워커 (`--keep` 제외): 살아 있거나 lost 이고, 열린 task 가 여전히 그 잡을 가리킨다. task 가 `reviewing` 이 아니고, 열린 PR 도 `job.joined` 도 없다 | 24시간 활동이 없으면 주인 레인에 닫을 시각과 함께 한 번 알린다 (아래). 노드 스윕: 마지막 활동 뒤 48시간, 그 알림 뒤 24시간보다 이르지 않게, 유휴일 때. 답을 못 받은 질문이 있어도 닫는다 |
+| 그 밖에 끝나지 않은 잡: task 가 `reviewing` 이거나, PR 이 열려 있거나, `job.joined` 가 있거나, 구현 워커가 아니거나, `--keep` 이다 | 시각으로는 닫지 않는다. 24시간 활동이 없으면 주인 레인에 한 번 알린다 (아래). 리뷰어·자문은 제한 시간이 지나면 스윕이 잡을 끝내고, 그 뒤는 끝난 잡의 행을 따른다 |
 | `lead` pane | 닫지 않는다. 스폰 실패만 위 행을 따른다 |
 | panewire 가 띄우지 않은 pane (셸, 디자인 세션, 손으로 띄운 뒤 죽은 탭) | 도구 없음. 주인이 닫거나, 운영자 요청 시 스윕 (§6-5) |
 
@@ -25,10 +26,12 @@
 | 잡의 사실 | 할 일 |
 |---|---|
 | 연결된 PR 이 OPEN 이다, 또는 PR 의 state 를 읽을 수 없다 | 없다. 작성자 pane 이므로 남긴다. 사유 `task_bound` 만으로는 이 행이 아니다: PR 이 닫혔거나 머지됐거나 없으면 아래 행에서 고른다 |
-| 일이 남았고 이 잡이 계속한다 | 답이나 지시를 그 pane 에 보낸다 (`relay.md` §3-3) |
+| 일이 남았고 이 잡이 계속한다 | 알림에 적힌 닫을 시각 전에 답이나 지시를 그 pane 에 보낸다 (`relay.md` §3-3). 보내면 48시간을 처음부터 다시 센다 |
 | 일이 끝났다 | 워커가 `panewire done` 으로 끝내게 하거나 hk task 를 사실대로 전이한다. 닫는 것은 스윕이다 |
 | 버린 일이다 | `panewire jobs close --lane <주인 레인> --job <잡>`. 연결된 PR 이 없거나 `gh pr view <n> --json state` 가 OPEN 이 아니어야 하며(조회가 실패하거나 판독할 수 없으면 남긴다), 답을 기다리는 결정이 없어야 한다 |
 | 알림이 손으로 닫으라고 한다 (주인 레인 없음, `--keep`) | 알림이 손으로 닫으라고 해도 pane 을 남긴다. `--keep` 은 잡이 끝나면 하루 뒤 스윕이 닫는다. 주인 레인이 없는 잡은 도구 결함으로 올린다 |
+
+**닫은 알림(`silent-close-<job>-…`, type `findings`)을 받으면** 스윕이 조용한 구현 워커의 pane 을 이미 닫은 것이다. task 는 열린 채이고 그 task 에서 일하는 잡은 없다. worktree 와 branch 는 커밋하지 않은 변경까지 남아 있고, 알림에 화면 문서와 worktree 경로가 있다. 주인 레인이 하나를 고른다: 일이 남았으면 후속 작업자를 띄우고(`wake` §BLOCKED), 아니면 hk task 를 사실대로 전이한다.
 
 세션은 끝난 pane 을 손으로 닫지 않는다. `panewire reap --apply` 를 일상 회수로 돌리지도 않는다. 세션이 할 일은 잡이나 task 를 사실대로 끝내는 것이다(`panewire done`, hk 전이). 닫는 것은 도구다. 표의 시각을 넘기고도 열려 있는 pane 은 도구의 결함이다: 증거와 함께 panewire 설계 레인에 올리고, pane 은 그대로 둔다.
 

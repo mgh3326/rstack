@@ -105,6 +105,8 @@ REQUIRED = [
     ("wake", "## READY", "ready-explicit-handoff", r"명시적 인계\*\*는 새 담당자를 이름으로 적은 같은 `hk task` 의 comment 와, 그 task 에서 수신자가 남긴 수락 comment 둘 다를 뜻한다\. 수신자가 같은 task 에서 수락하기 전까지 PR 작성자가 소유권을 유지한다\."),
     ("robin", None, "robin-handoff-points-to-ready-definition", r"An explicit hand-off requires the hk task comment and receiver acceptance defined in `wake` §READY\."),
     ("reap", "### 6-1. 닫지 않는 pane 과 이름 있는 예외", "reap-open-pr-author-never", r"열린 PR 의 작성자 pane 은 \*\*절대 회수하지 않는다\.\*\*"),
+    # hk 11746 (mergewake r5084434941): the one exception of the sweep is pinned with the rule.
+    ("reap", "### 6-1. 닫지 않는 pane 과 이름 있는 예외", "reap-open-pr-author-keep-exception", r"세션에 예외는 없다\. 노드 스윕의 예외는 `--keep` 작성자 하나다\(§6-0\)\."),
     ("reap", "### 6-6. `panewire reap` — 이름 있는 예외만", "reap-apply-pr-state-gate", r"`--apply` 전에 미리보기의 각 job 에 연결된 PR 번호로 `gh pr view <n> --json state` 를 확인한다\. PR 이 `OPEN` 이면 그 job 을 적용 대상에서 빼고 pane 을 회수하지 않는다\. PR 이 `MERGED` 또는 `CLOSED` 인 job 만 계속 검토한다\."),
     ("reap", "### 6-6. `panewire reap` — 이름 있는 예외만", "reap-no-pr-uses-existing-criteria", r"연결된 PR 이 없는 job 은 기존 회수 조건으로 계속 검토한다\."),
     ("reap", "### 6-6. `panewire reap` — 이름 있는 예외만", "reap-uncertain-pr-state-keeps-pane", r"조회가 실패하거나 state 를 판독할 수 없으면 해당 job 을 적용 대상에서 빼고 pane 을 남긴다\."),
@@ -118,7 +120,12 @@ REQUIRED = [
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "stale-notice-by-hand-keeps-pane", r"알림이 손으로 닫으라고 해도 pane 을 남긴다"),
     # hk 11690: what the sweep closes since panewire hk 11681, and what a lane does with the notice for the rest.
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-failed-spawn-then-revoked", r"\| 스폰 실패 \(`job\.spawned` 없음\)\. 뒤에 revoke·handoff·lost 된 것도 같다 \| 노드 스윕: 마지막 이벤트 뒤 24시간 \|"),
-    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-silent-job-told-once", r"열린 task 가 여전히 그 잡을 가리킨다 \| 24시간 활동이 없으면 주인 레인에 한 번 알린다"),
+    # hk 11746: the 48-hour close of a silent implementer (panewire hk 11700, operator decision 661).
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-silent-job-told-once", r"24시간 활동이 없으면 주인 레인에 닫을 시각과 함께 한 번 알린다"),
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-silent-job-closed-48h", r"노드 스윕: 마지막 활동 뒤 48시간, 그 알림 뒤 24시간보다 이르지 않게, 유휴일 때\. 답을 못 받은 질문이 있어도 닫는다 \|"),
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-silent-job-excludes-keep", r"\| 조용한 구현 워커 \(`--keep` 제외\): 살아 있거나 lost 이고"),
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-other-live-job-not-by-age", r"구현 워커가 아니거나, `--keep` 이다 \| 시각으로는 닫지 않는다"),
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "silent-close-notice-task-open", r"task 는 열린 채이고 그 task 에서 일하는 잡은 없다"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "stale-notice-open-pr-no-action", r"연결된 PR 이 OPEN 이다, 또는 PR 의 state 를 읽을 수 없다 \| 없다\. 작성자 pane 이므로 남긴다\. 사유 `task_bound` 만으로는 이 행이 아니다"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "worktree-after-green-main", r"머지 뒤 main 의 CI 가 green 이면 worktree 와 branch 를 지운다"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-keep-author-closed-with-open-pr", r"끝난 뒤 하루\. PR 이 열려 있어도 닫으므로"),
