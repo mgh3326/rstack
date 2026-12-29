@@ -112,15 +112,16 @@ REQUIRED = [
     # hk 11686 (panewire node sweep): reap.md §6-0 is the one home of the closing table; the session closes nothing by hand.
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-interval-and-saved-screen", r"노드마다 5분 간격으로 돈다\. pane 을 닫기 전에 마지막 화면을 hk 문서 `screens/<job>/pane-screen\.txt` 에 먼저 남긴다"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-mergewake-closes-no-pane", r"\*\*mergewake 는 pane 을 닫지 않는다\.\*\*"),
-    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-open-pr-author-kept", r"\| 완료한 작성자: PR 이 열려 있거나, task 가 열려 있고 그 잡에 묶여 있다 \| 닫지 않는다\. 아직 그 PR 의 작성자다 \|"),
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-open-pr-author-kept", r"\| 완료한 작성자: PR 이 열려 있거나, task 가 열려 있고 그 잡에 묶여 있다 \(PR 이 없음이 확인된 잡과 `--keep` 은 제 행을 따른다\) \| 닫지 않는다\. 아직 그 PR 의 작성자다 \|"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-session-no-hand-close", r"세션은 끝난 pane 을 손으로 닫지 않는다\. `panewire reap --apply` 를 일상 회수로 돌리지도 않는다"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "stale-notice-close-pr-gate", r"`gh pr view <n> --json state` 가 OPEN 이 아니어야 하며"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "stale-notice-by-hand-keeps-pane", r"알림이 손으로 닫으라고 해도 pane 을 남긴다"),
     # hk 11690: what the sweep closes since panewire hk 11681, and what a lane does with the notice for the rest.
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-failed-spawn-then-revoked", r"\| 스폰 실패 \(`job\.spawned` 없음\)\. 뒤에 revoke·handoff·lost 된 것도 같다 \| 노드 스윕: 마지막 이벤트 뒤 24시간 \|"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-silent-job-told-once", r"열린 task 가 여전히 그 잡을 가리킨다 \| 24시간 활동이 없으면 주인 레인에 한 번 알린다"),
-    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "stale-notice-open-pr-no-action", r"사유가 `open_pr`·`task_bound` 다 \| 없다\. 작성자 pane 이므로 남긴다 \|"),
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "stale-notice-open-pr-no-action", r"연결된 PR 이 OPEN 이다, 또는 PR 의 state 를 읽을 수 없다 \| 없다\. 작성자 pane 이므로 남긴다\. 사유 `task_bound` 만으로는 이 행이 아니다"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "worktree-after-green-main", r"머지 뒤 main 의 CI 가 green 이면 worktree 와 branch 를 지운다"),
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-keep-author-closed-with-open-pr", r"끝난 뒤 하루\. PR 이 열려 있어도 닫으므로"),
     ("spawn", None, "named-exception-row-lane-scoped", r"`panewire reap --lane <내 레인> --job <잡>` 미리보기, 실제 회수는 `--apply` 를 두 번째 단계로"),
     ("ops", "## Routing table", "ops-who-closes-row", r"\| Who closes a finished pane \| \[`reap\.md`\]\(references/reap\.md\) \| the node sweep closes it \(table §6-0\); mergewake closes no pane"),
     ("wake", "## Done", "done-panewire-closes-pane", r"Do not close the pane: panewire closes it after mergewake merges the PR"),
@@ -592,6 +593,8 @@ FORBIDDEN = [
     ("wake", "## Merge gate", "old-ci-not-a-merge-requirement", r"CI is not a merge requirement"),
     # hk 11690: the retired "not closed yet" row and the wrong worktree_after default stay gone.
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "failed-spawn-revoked-not-closed", r"스폰 실패 뒤 revoke 된 것 \| 아직 닫지 않는다"),
+    # hk 11744 (mergewake r5084315874): task_bound alone never means "leave the pane".
+    ("reap", None, "task-bound-means-no-action", r"사유가 `open_pr`·`task_bound` 다"),
     ("reap", None, "worktree-after-168h", r"기본 168h"),
     ("reap", "### 6-1. 닫지 않는 pane 과 이름 있는 예외", "reap-old-open-pr-author-rule", r"자문·머지 안 된 PR·실패 잡의 pane 은 \*\*만든 곳이 회수한다\.\*\*"),
     ("relay", None, "relay-file-inbox-fallback-removed", r"에이전트→디자인 세션 방향 보고는 send 금지.{0,180}파일 인박스"),
@@ -822,6 +825,7 @@ injections = [
     ("reap-open-pr-author-reapable", "reap", "### 6-1. 닫지 않는 pane 과 이름 있는 예외\n", "### 6-1. 닫지 않는 pane 과 이름 있는 예외\n\n자문·머지 안 된 PR·실패 잡의 pane 은 **만든 곳이 회수한다.**\n"),
     ("reap-failed-spawn-revoked-not-closed-readded", "reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본\n", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본\n\n| 스폰 실패 뒤 revoke 된 것 | 아직 닫지 않는다 |\n"),
     ("reap-worktree-after-168h-readded", "reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본\n", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본\n\n`worktree_after`(기본 168h) 뒤에 지운다.\n"),
+    ("reap-task-bound-means-no-action-readded", "reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본\n", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본\n\n| 알림의 사유가 `open_pr`·`task_bound` 다 | 없다 |\n"),
     ("wake-old-dotfiles", "wake", "## Rules\n", "## Rules\n\nnever read real agent " + "dotfiles\n"),
     ("wake-omp-pin-ban-esc-brief-readded", "wake", "## The loop\n", "## The loop\n\nUntil hk 3917 item 1 is fixed, do not pin an omp rung for a brief that can end in an ESC.\n"),
     ("wake-grade-a-integrity-strong-profile-readded", "wake", "## The loop\n", "## The loop\n\nGrade A work on state machines, ledgers, idempotency or data integrity runs on a strong profile, not a waste-tier pick: until panewire can express this on the task, pass an explicit `-m <profile>` with `--override-reason`.\n"),
