@@ -33,7 +33,7 @@ operator-desk; `ops` routing table), or decisions (ask the operator).
   services (hk:doc `decision/2026-11-07/design-session-desk-authority`): it orders and runs that
   repo's deploys, its operations-server config and restarts, secret registration and external config,
   and it receives that repo's ESC decisions, spawn failures and merge holds. It **never direct-merges
-  a feature PR**: mergewake merges on review pass and reaps merged PRs' workers, and only a lead
+  a feature PR**: mergewake merges on review pass (it closes no pane), and only a lead
   merges directly (`lead` §Ledger). It judges the PRs mergewake holds for its own repo — accept,
   dismiss a finding with evidence, or send it back for review — and it merges the revert PR mergewake
   `watch` opens for its own repo. It sends the desk no approval request and no notice before a
@@ -214,7 +214,7 @@ for the ticket fields. Changed here: the tracker is hk, and evidence is pinned t
    git -C ~/work/<repo>.<slug> push -u origin wk/<slug>
    ```
    Push immediately after creating the worktree: `panewire spawn` refuses an unpushed branch with rc 81 before making any hub request. (`wt switch --create <slug>` also links `.env`; a raw worktree has none.) The worker is
-   spawned with `-c` set to this worktree: mergewake reap finds a PR's worker by the pane's cwd.
+   spawned with `-c` set to this worktree: the node sweep compares that worktree with the open PRs, so the author's pane stays while its PR is open.
 3. **Brief.** Copy §Worker brief to a scratch file anywhere outside the worktree, fill it
    following §Brief rules, put it in hk, and spawn from the hk document. The scratch file is not
    the record; hk is:
@@ -336,11 +336,10 @@ for the ticket fields. Changed here: the tracker is hk, and evidence is pinned t
    `panewire done`, never an older round, and do not close the task (`ops` `consult.md` §3; operator 2026-11-09, hk 3714). For a legacy name key, D comes from the document itself, so the proof shows only that the document is intact; that it is the sender's report rests on the writer's check in §Done when the notice named the key, and is unproven when the reader picked the key from a listing — say so when using the report.
    Otherwise (an older READY that names only the prefix, a legacy `[consult-done]` naming a local path without the marker, or a lost notice) list `handoffkeep doc list --prefix reports/<job>/`, which returns at most 100 rows by key with no cursor: a list of exactly 100 rows may be cut short, so select nothing from it and ask for a new `panewire done`. Otherwise keep only keys that start with the literal `reports/<job>/` (the prefix is a SQL LIKE, so `_` also matches another job's `-`); if any is under `reports/<job>/sha256/`, take the one with the newest `created_at`, else take the highest `-rN` among the keys with no further `/`, else the base name, prove it as above, and read it with
    `handoffkeep doc get <key>`. Once it exists, close
-   the hk task. The mergewake daemon reaps the worker pane once it is `idle`/`done` and its
-   job dir exists (last screen to hk document `screens/<job>/pane-screen.txt`; the job dir copy is scratch), and removes
-   the worktree and branch after `worktree_after` — do not close or remove them by hand.
-   `mergewake reap --repo <owner>/<repo> --pr <n> --dry-run` shows what it will do; a pane it
-   keeps as `not-a-job` or protected is the spawner's to reap (`ops` reap). Deploys of the repo are
+   the hk task. The node sweep closes the worker pane once its task is merged (`ops` `reap.md` §6-0 has the
+   times; the last screen goes to hk `screens/<job>/pane-screen.txt` first), and mergewake removes
+   the worktree and branch after `worktree_after` — do not close or remove them by hand. A pane that stays
+   open past its sweep time is a tool fault: report it with evidence and leave the pane. Deploys of the repo are
    its design session's (§Authority).
 
 ## On spawn failure
@@ -515,8 +514,8 @@ A `[wake]` message is a harvest request, not a completion verdict. Its receiver 
 1. Collect the latest task, job, pane, current seq, report, head and terminal state.
 2. Choose exactly one disposition — next dispatch, hand-off for review, or a park reason —
    and record its canonical doc or queue ref.
-3. Reap the lane only when the task is terminal and every named cleanup gate holds;
-   otherwise record why it is kept.
+3. Record why the lane is kept, or that its task is terminal and the node sweep will close its pane.
+   The session closes no pane.
 
 Account for every worker spawned for the task: collect its terminal state and report, or record
 why it remains active. When a worker fails, retry by cause: fix the brief or environment for a
@@ -785,6 +784,6 @@ Readers pick the key by the newest-round rule in `wake` loop step 8.
 After READY you are still the PR's author (`wake` §READY): fix the findings sent to you. After READY
 and after each findings reply, end your turn: the next findings, or the answer to an ESC, are typed
 into this pane and wake it. Do not wait on the inbox, poll the PR or monitor anything. Do not close
-the pane: mergewake merges the PR and reaps it, or the repo's design session, else operator-desk,
-says you are done.
+the pane: panewire closes it after mergewake merges the PR, and the repo's design session, else
+operator-desk, says you are done.
 ````

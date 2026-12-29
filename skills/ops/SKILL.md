@@ -1,6 +1,6 @@
 ---
 name: ops
-description: Lane mechanics every session needs whatever method it runs — spawn a worker or consult pane and prove the brief landed, relay or inject a prompt with the 5-element packet and comms-contract v1, ask a stronger model for advice, record an operator decision request, wait without polling, reap finished panes. Read the routing table, then only the reference you need. Triggers - "워커 띄워/스폰해", "작업 시켜", "orch에 전달/넘겨줘", "세션에 릴레이", "워커에게 회신", "herdr로 보내", "자문 받아줘", "강모델에 물어봐", "fable/astra/opus/sol에 확인해줘", "배포해", "결정 요청", panewire spawn·herdr agent start·herdr agent prompt 사용 전.
+description: Lane mechanics every session needs whatever method it runs — spawn a worker or consult pane and prove the brief landed, relay or inject a prompt with the 5-element packet and comms-contract v1, ask a stronger model for advice, record an operator decision request, wait without polling, and say who closes a finished pane (the node sweep, never the session by hand). Read the routing table, then only the reference you need. Triggers - "워커 띄워/스폰해", "작업 시켜", "orch에 전달/넘겨줘", "세션에 릴레이", "워커에게 회신", "herdr로 보내", "자문 받아줘", "강모델에 물어봐", "fable/astra/opus/sol에 확인해줘", "배포해", "결정 요청", panewire spawn·herdr agent start·herdr agent prompt 사용 전.
 ---
 
 # ops — lane mechanics
@@ -104,7 +104,7 @@ open; the lead never deploys or performs the live mutation.
 | Escalate a decision from a pane | §Escalate a decision (below) | ESC event `--type decision`, never an in-pane question |
 | Ask the operator to choose (only what hk:doc `policy/operator-not-a-gate` keeps for them) | [`decision-request.md`](references/decision-request.md) | record first with `handoffkeep tasks decision-request`, then ask in plain reply text with the request_id, never a blocking question dialog (decision 460); a reversible choice takes the recommended option and is recorded, never asked |
 | Wait for a worker, job or CI; handle an `[inbox]` wake line | [`watching.md`](references/watching.md) | push events (the event table is panewire's own docs), one bounded wait, at most 3 temporary waits; design and desk lanes are inbox-only |
-| Reap finished panes | [`reap.md`](references/reap.md) | mergewake reaps merged PRs' workers; the spawner reaps the rest with `panewire reap --lane`, preview then `--apply` |
+| Who closes a finished pane | [`reap.md`](references/reap.md) | the node sweep closes it (table §6-0); mergewake closes no pane; a session closes only a named exception, with the PR-state gate and the hk evidence check (§6-2, §6-6) |
 | Deploy a repository's change | none in this repo (decision 223) | a repo deploys through its own GitHub Actions after `deploy-ok`, ordered and recorded by its design session (else operator-desk); fleet-host installs are panewire's |
 
 ## Escalate a decision

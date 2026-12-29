@@ -1,42 +1,43 @@
-# reap — 끝난 워커 회수
+# reap — 끝난 pane 의 회수
 
 ## 6. 누가 거두나
 
-### 6-0. 머지된 PR 의 워커 — mergewake 가 거둔다
+### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본
 
-mergewake 데몬(`reap` 역할)이 머지 직후 그 PR 의 워커 pane 을 닫고(마지막 화면은
-hk 문서 `screens/<job>/pane-screen.txt` 가 정본이고, `<jobs>/<pane 이름>/pane-screen.txt` 는 scratch 사본이다), `worktree_after`(기본 168h) 동안 revert 가 없으면
-worktree 와 branch 를 지운다. **디자인 세션은 머지 후 pane 을 손으로 닫지 않는다.**
+노드 스윕은 노드마다 5분 간격으로 돈다. pane 을 닫기 전에 마지막 화면을 hk 문서 `screens/<job>/pane-screen.txt` 에 먼저 남긴다. 스윕의 동작은 panewire 저장소 `docs/pane-sweep.md`(panewire@0f09f6d8)가 정본이다. **mergewake 는 pane 을 닫지 않는다.** 머지되면 hk task 를 `merged` 로 바꿔 구현 워커를 스윕 대상으로 만들고, `worktree_after`(기본 168h) 동안 revert 가 없으면 worktree 와 branch 를 지운다.
 
-- 매칭은 이름이 아니라 위치다: pane cwd 가 linked worktree 이고, 현재 branch 가 PR head branch,
-  checkout commit 이 PR head SHA, origin 이 그 repo 여야 한다. 그래서 워커는 PR worktree 를 `-c` 로,
-  잡 id 를 라벨로 스폰한다(`spawn.md` §4).
-- 닫기 전에 pane 이 `idle`·`done` 이어야 하고 `<jobs>/<pane 이름>` 이 있어야 한다(없으면
-  `not-a-job`). close 직전에 다시 읽어 바뀐 pane 은 건너뛴다. working 인 pane 은 그 회차에
-  남고, 데몬이 `scan_after`(기본 720h) 안의 머지를 매 회차 다시 본다.
-- mergewake 가 닫지 않는 pane(`not-a-job`·보호 이름·linked worktree 밖)은 §6-1 대로 스폰한
-  쪽이 거둔다.
-- 보호: pane 이름 `*-integrator`·`director-*`·`fleet-tooling-*`·`consult-*`·`cmd`, 이름 없는 pane,
-  linked worktree 밖 pane. worktree 는 깨끗하고 regenerable 밖 gitignored 파일이 없을 때만 지운다.
-- 무엇을 닫을지 보려면 `mergewake reap --repo <owner>/<repo> --pr <n> --dry-run`. acting 은 데몬
-  몫이다 — 손으로 `--apply` 하지 않는다.
+| Pane | 누가 닫고, 언제 |
+|---|---|
+| 구현 워커: hk task 가 merged·completed·dropped 이거나, 잡이 handoff·revoke 됐고 시작한 뒤였다 | 노드 스윕: 10분 유휴 뒤. 늦어도 1시간이 지난 뒤 첫 회차 |
+| 구현 워커가 끝났고 PR 이 없었다 | 노드 스윕: 끝난 뒤 1시간 |
+| 완료한 작성자: PR 이 열려 있거나, task 가 열려 있고 그 PR 에 묶여 있다 | 닫지 않는다. 아직 그 PR 의 작성자다 |
+| 리뷰어·자문 (잡이 끝났다) | 노드 스윕: 같은 시각 |
+| `--keep` pane (자문) | 노드 스윕: 끝난 뒤 하루 |
+| 스폰 실패 (`job.spawned` 없음) | 노드 스윕: 마지막 이벤트 뒤 24시간 |
+| 스폰 실패 뒤 revoke 된 것 | 아직 닫지 않는다 (아래 임시 규칙) |
+| panewire 가 띄우지 않은 pane (셸, 디자인 세션, 손으로 띄운 뒤 죽은 탭) | 도구 없음. 주인이 닫거나, 운영자 요청 시 스윕 (§6-5) |
 
-### 6-1. 그 밖의 pane — 스폰한 주체가 거둔다
+*Temporary (design lanes 2026-12-29, hk 11682): ends when the stale-pane fix is deployed (hk 11681).*
+수정이 배포되기 전까지 주인 레인에 낡은 pane 알림이 오면, 다음 조건을 모두 만족할 때만 `panewire jobs close --lane <주인 레인> --job <잡>` 로 답한다: 잡이 terminal 이고, 연결된 PR 이 없거나 `gh pr view <n> --json state` 가 OPEN 이 아니어야 하며(조회가 실패하거나 state 를 판독할 수 없으면 남긴다), 답을 기다리는 결정이 없어야 한다. 그 밖의 경우에는 알림이 손으로 닫으라고 해도 pane 을 남긴다.
 
-열린 PR 의 작성자 pane 은 **절대 회수하지 않는다.** 자문·실패 잡의 pane 은 **만든 곳이 회수한다.** 워커가 언제 끝났는지, 그게 "끝"인지
-"대기"인지 아는 것은 job 맥락을 가진 스폰 주체뿐이다. 회수는 **깨어난 순간에 확인해서** 한다 —
-새 릴레이를 받았을 때, terminal 을 선언할 때, 운영자가 깨웠을 때.
+세션은 끝난 pane 을 손으로 닫지 않는다. `panewire reap --apply` 를 일상 회수로 돌리지도 않는다. 세션이 할 일은 잡이나 task 를 사실대로 끝내는 것이다(`panewire done`, hk 전이). 닫는 것은 도구다. 표의 시각을 넘기고도 열려 있는 pane 은 도구의 결함이다: 증거와 함께 panewire 설계 레인에 올리고, pane 은 그대로 둔다.
+
+### 6-1. 닫지 않는 pane 과 이름 있는 예외
+
+- 열린 PR 의 작성자 pane 은 **절대 회수하지 않는다.**
+- 표의 마지막 행(panewire 가 띄우지 않은 pane)과 스윕이 닫지 못한 잡은 세션이 손으로 닫지 않는다. 남는 길은 운영자 요청 시 스윕(§6-5)과 이름 있는 예외 한 건(§6-6)뿐이다.
+- 이름 있는 예외를 찾을 때도 세션 기억으로 목록을 만들지 않는다:
 
 ```bash
 panewire jobs list --lane <내 레인> --json     # 내 job 목록 (세션 기억 아님)
 # 각 job → jobs/<job_id>/events/*job.claim.json 의 agent_label
 #   (hk 에 이 값을 돌려주는 조회가 없다 — handoffkeep jobs 는 skills-report 뿐이다 — 그래서 로컬 파일을 읽는다)
 panewire find <agent_label>                  # → pane_id · status
-herdr pane close <pane_id>                 # 회수
+herdr pane close <pane_id>                   # 예외 한 건을 닫을 때만 (§6-2, §6-4)
 ```
 **세션 기억으로 목록을 만들지 마라.** compact 되면 사라진다. 정본은 panewire hub + job 이벤트다. 산출물의 정본은 hk 다: job 기록(state·`report_doc`·`report_sha256`·`result`)과 hk 문서(`reports/<job>/…`, `screens/<job>/pane-screen.txt`). `~/work/herdr-inbox/jobs/` 의 job 디렉터리는 scratch 이며, hk 가 산출물을 확인한 뒤 약 3일 지나면 TTL 패스(`panewire reap --apply --expire-job-dirs` 또는 노드 설정 `[reap] job_dir_ttl` 로 켤 때만)가 지울 수 있다. 손으로 지우지 않는다 — job 디렉터리가 있으면 fleet job 이라는 계약이 그대로다.
 
-### 6-2. 회수 조건 — 모두 만족할 때만
+### 6-2. 이름 있는 예외의 회수 조건 — 모두 만족할 때만
 
 1. **job 이 terminal** — 머지·close·escalation **완료**. 이건 네 판단이다.
 2. **산출물이 hk 에 확보** — job 기록의 `report_doc` 이 채워졌고 `handoffkeep doc list --prefix reports/<job>/`
@@ -55,56 +56,37 @@ herdr pane close <pane_id>                 # 회수
 `herdr tab close` 는 쓰지 마라 — 같은 탭에 분할된 다른 pane 이 함께 죽는다
 (2026-07-20 실사고: 수동 스폰한 pane 동반 사망). `pane close` 는 그 pane 만 닫는다.
 
-### 6-5. 죽은 탭 스윕 — `agent list` 로는 안 보인다
+### 6-5. 죽은 탭 스윕 — 운영자 요청 시에만
 
 **`herdr agent list` 는 살아 있는 에이전트만 보여준다.** 스폰이 실패했거나 에이전트가
-종료된 탭은 거기 없다(2026-08-05 실측: w16 에 살아 있는 에이전트 7개, 실제 pane 18개 — 나머지
-11개가 셸 프롬프트만 남은 죽은 탭이었다). **스윕은 `herdr pane list` 에서 시작한다**:
+종료된 탭은 거기 없다. 운영자가 요청하면 **`herdr pane list` 에서 시작한다**:
 
 ```
 herdr pane list → 해당 workspace pane 전수
 분류:
-  ① 살아 있는 에이전트 pane (agent list 와 대조)     → §6-2/6-3 규칙대로
+  ① 살아 있는 에이전트 pane (agent list 와 대조)     → §6-0 표대로 (닫지 않는다)
   ② terminal_title 이 셸 프롬프트(<user>@…)          → 죽은 탭 후보. 그 pane 의 job 이 terminal 이고
                                                          보고서가 hk 에 올라가 있을 때(`report_doc`)만 닫는다. 아니면 둔다
   ③ 그 외 (판별 불가)                                 → 화면을 읽고 판단
 ```
-- panewire 는 스폰 실패 시 실패 pane 의 화면을 잡 디렉터리에 남기고 그 pane 을 닫는다(남겨 두는
-  옵션은 없다). 비정상 종료·수동 스폰 잔해는 계속 생기므로 스윕은 여전히 필요하다.
 - ②를 닫아도 잃는 것은 종료된 에이전트의 스크롤백뿐이다 — 산출물 정본은 hk 문서(`reports/<id>/…`)다.
 - worktree 는 pane 과 별개다 — pane 을 닫아도 worktree 는 남는다.
 
-### 6-6. `panewire reap` — 끝난 pane 일괄 회수
-
-수동 회수는 놓친다(2026-09-04 하루에 pane 40~60개가 쌓여 ~50개를 손으로 닫았다). `panewire reap` 은
-**잡 이벤트가 증명한 것만** 닫는다.
+### 6-6. `panewire reap` — 이름 있는 예외만
 
 ```bash
-panewire reap --lane <내 레인>              # 미리보기: job=… action=reap|keep reason=…
-panewire reap --lane <내 레인> --apply      # 실제 회수
+panewire reap --lane <내 레인> --job <잡>            # 미리보기: job=… action=reap|keep reason=…
+panewire reap --lane <내 레인> --job <잡> --apply    # 이름 있는 예외 한 건의 실제 회수
 ```
 
-- 후보: terminal 잡이고, 그 뒤에 새 claim·reclaim·spawn 이 없고, `--grace`(기본 10m)가 지났고,
-  `--keep` 영수증이 없고(`protected`), pane 이 working 이 아니며 이름·탭이 영수증과 같을 것
-  (`pane-working-or-mismatch`). close 직전에 잡 기록과 pane 을 다시 읽는다 — 잡이 되살아났으면
-  건너뛰고, pane 이 바뀌었으면 rc 75 로 멈춘다. 닫은 잡은 quota 를 풀고 허브 레인을 지우고
-  `job.reaped` 를 남긴다.
-- `--apply` 전에 미리보기의 각 job 에 연결된 PR 번호로 `gh pr view <n> --json state` 를 확인한다.
-  PR 이 `OPEN` 이면 그 job 을 적용 대상에서 빼고 pane 을 회수하지 않는다. PR 이 `MERGED` 또는 `CLOSED` 인 job 만 계속 검토한다.
-  연결된 PR 이 없는 job 은 기존 회수 조건으로 계속 검토한다.
-  조회가 실패하거나 state 를 판독할 수 없으면 해당 job 을 적용 대상에서 빼고 pane 을 남긴다.
-- `--worktrees` 는 깨끗하고 origin/main 에
-  머지된 linked worktree 만 force 없이 지운다(branch 는 남는다).
-- panewire 는 `--apply` 에 `--lane` 을 강제하지 않는다 — 전역 회수는 금지이므로 항상
-  `--lane <내 레인>` 을 준다.
-- `panewire prune` 은 같은 규칙에 더해, pane 이 사라진 채 마지막 이벤트가 `--stale-age`(기본 24h)보다
-  오래된 live 잡을 정리한다.
-- `panewire reap` 은 §6-4 의 예외가 아니다 — 닫는 것은 panewire 가 그 잡을 위해 만든 pane 뿐이며,
-  열린 PR 의 작성자 pane 은 언제나 제외한다.
-  수동 회수는 여전히 `pane close` 다. §6-2 의 **1번(job 이 terminal 인가)도 대신 판단하지 않는다**
-  — 결정을 기다리며 idle 인 세션(§6-3)에는 terminal 이벤트가 없으므로 자동으로 제외된다.
+- 후보는 terminal 잡이고, 그 뒤에 새 claim·reclaim·spawn 이 없고, `--grace`(기본 10m)가 지났고, `--keep` 영수증이 없고(`protected`), pane 이 working 이 아니며 이름·탭이 영수증과 같을 때다(`pane-working-or-mismatch`). close 직전에 잡 기록과 pane 을 다시 읽는다 — 잡이 되살아났으면 건너뛰고, pane 이 바뀌었으면 rc 75 로 멈춘다.
+- `--apply` 전에 미리보기의 각 job 에 연결된 PR 번호로 `gh pr view <n> --json state` 를 확인한다. PR 이 `OPEN` 이면 그 job 을 적용 대상에서 빼고 pane 을 회수하지 않는다. PR 이 `MERGED` 또는 `CLOSED` 인 job 만 계속 검토한다.
+- 연결된 PR 이 없는 job 은 기존 회수 조건으로 계속 검토한다.
+- 조회가 실패하거나 state 를 판독할 수 없으면 해당 job 을 적용 대상에서 빼고 pane 을 남긴다.
+- 열린 PR 의 작성자 pane 은 언제나 제외한다.
+- panewire 는 `--apply` 에 `--lane` 을 강제하지 않는다 — 전역 회수는 금지이므로 항상 `--lane <내 레인>` 을 준다.
+- `panewire reap` 은 §6-4 의 예외가 아니다 — 닫는 것은 panewire 가 그 잡을 위해 만든 pane 뿐이다. §6-2 의 1번(job 이 terminal 인가)도 대신 판단하지 않는다.
 
 ### 6-7. 백스톱
 
-회수를 놓친 잔여는 계속 생긴다(세션 사망·compact·`--owner` 미지정 이력).
-**운영자 요청 시 스윕**은 이 규칙과 별개로 유지한다 — 자동화가 아니라 이중화다.
+표의 시각을 넘기고도 열려 있는 pane 은 도구 결함이다(§6-0). **운영자 요청 시 스윕**은 이 규칙과 별개로 유지한다 — 자동화가 아니라 이중화다.
