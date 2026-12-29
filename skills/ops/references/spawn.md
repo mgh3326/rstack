@@ -15,7 +15,7 @@
 | 산출물 이동·정리 | `panewire artifacts move\|sweep` (`--apply` 없으면 미리보기) |
 
 panewire 에는 `round`·`joined`·`worktree-reap`·o3·takeover·grant·`--landing-strict` 가 없다 — tester
-라운드는 폐지됐고 review·landing 은 mergewake 몫이며, worktree 정리는 mergewake 가 한다(`worktree_after` 뒤).
+라운드는 폐지됐고 review·landing 은 mergewake 몫이며, worktree 정리는 mergewake 가 한다(머지 뒤 main 의 CI 가 green 이면).
 
 ## 무인 실행·task 기록
 

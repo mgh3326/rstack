@@ -338,7 +338,7 @@ for the ticket fields. Changed here: the tracker is hk, and evidence is pinned t
    `handoffkeep doc get <key>`. Once it exists, close
    the hk task. The node sweep closes the worker pane once its task is merged (`ops` `reap.md` §6-0 has the
    times; the last screen goes to hk `screens/<job>/pane-screen.txt` first), and mergewake removes
-   the worktree and branch after `worktree_after` — do not close or remove them by hand. A pane that stays
+   the worktree and branch once main's CI after the merge is green — do not close or remove them by hand. A pane that stays
    open past its sweep time is a tool fault: report it with evidence and leave the pane. Deploys of the repo are
    its design session's (§Authority).
 
