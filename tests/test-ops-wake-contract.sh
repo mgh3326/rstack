@@ -114,6 +114,8 @@ REQUIRED = [
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-mergewake-closes-no-pane", r"\*\*mergewake 는 pane 을 닫지 않는다\.\*\*"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-open-pr-author-kept", r"\| 완료한 작성자: PR 이 열려 있거나, task 가 열려 있고 그 PR 에 묶여 있다 \| 닫지 않는다\. 아직 그 PR 의 작성자다 \|"),
     ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "sweep-session-no-hand-close", r"세션은 끝난 pane 을 손으로 닫지 않는다\. `panewire reap --apply` 를 일상 회수로 돌리지도 않는다"),
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "temporary-close-pr-gate", r"`gh pr view <n> --json state` 가 OPEN 이 아니어야 하며"),
+    ("reap", "### 6-0. 끝난 pane 은 노드 스윕이 닫는다 — 이 표가 정본", "temporary-close-by-hand-keeps-pane", r"알림이 손으로 닫으라고 해도 pane 을 남긴다"),
     ("ops", "## Routing table", "ops-who-closes-row", r"\| Who closes a finished pane \| \[`reap\.md`\]\(references/reap\.md\) \| the node sweep closes it \(table §6-0\); mergewake closes no pane"),
     ("wake", "## Done", "done-panewire-closes-pane", r"Do not close the pane: panewire closes it after mergewake merges the PR"),
     ("wake", "## Harvest — the `[wake]` event", "harvest-session-closes-no-pane", r"Record why the lane is kept, or that its task is terminal and the node sweep will close its pane\. The session closes no pane\."),

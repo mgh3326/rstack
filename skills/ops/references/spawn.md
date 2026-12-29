@@ -8,7 +8,7 @@
 | 스폰 | `panewire spawn` (`--dry-run` 미리보기, `--wait` 블로킹 대기) |
 | 완료·ESC 기록 | `panewire done <job> [--report P]` · `panewire escalate <job> --question '<text>'` |
 | 풀린 잡을 기존 pane 에 되묶기 | `panewire restore <job>` |
-| 이름 있는 예외 회수 (끝난 pane 은 노드 스윕이 닫는다) | `panewire reap --job` · `panewire prune` (`reap.md`) |
+| 이름 있는 예외 회수 (끝난 pane 은 노드 스윕이 닫는다) | `panewire reap --job` (`reap.md` §6-6) |
 | 레인 감사 | `panewire lanes-missing` |
 | 대상 찾기·이름 복구 | `panewire find <이름\|라벨> [--pane-only]` · `panewire name-sync [--apply]` |
 | 호스트·프로필 | `panewire hosts` · `panewire profiles` (`spawn-hosts.md`) |

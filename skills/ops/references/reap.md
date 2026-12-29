@@ -18,7 +18,7 @@
 | panewire 가 띄우지 않은 pane (셸, 디자인 세션, 손으로 띄운 뒤 죽은 탭) | 도구 없음. 주인이 닫거나, 운영자 요청 시 스윕 (§6-5) |
 
 *Temporary (design lanes 2026-12-29, hk 11682): ends when the stale-pane fix is deployed (hk 11681).*
-수정이 배포되기 전까지 주인 레인에 낡은 pane 알림이 오면, 알림이 말하는 대로 답한다: `panewire jobs close --lane <주인 레인> --job <잡>`.
+수정이 배포되기 전까지 주인 레인에 낡은 pane 알림이 오면, 다음 조건을 모두 만족할 때만 `panewire jobs close --lane <주인 레인> --job <잡>` 로 답한다: 잡이 terminal 이고, 연결된 PR 이 없거나 `gh pr view <n> --json state` 가 OPEN 이 아니어야 하며(조회가 실패하거나 state 를 판독할 수 없으면 남긴다), 답을 기다리는 결정이 없어야 한다. 그 밖의 경우에는 알림이 손으로 닫으라고 해도 pane 을 남긴다.
 
 세션은 끝난 pane 을 손으로 닫지 않는다. `panewire reap --apply` 를 일상 회수로 돌리지도 않는다. 세션이 할 일은 잡이나 task 를 사실대로 끝내는 것이다(`panewire done`, hk 전이). 닫는 것은 도구다. 표의 시각을 넘기고도 열려 있는 pane 은 도구의 결함이다: 증거와 함께 panewire 설계 레인에 올리고, pane 은 그대로 둔다.
 
