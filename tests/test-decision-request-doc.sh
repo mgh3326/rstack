@@ -8,7 +8,7 @@
 #      claim console visibility when the record failed (A6);
 #   3. recommendation and default action are separate (A2);
 #   4. a passed deadline is not an application; applied needs a receipt (A3);
-#   5. the label limit is 120 bytes, not 120 characters (A7);
+#   5. the label limit is 300 bytes, not 300 characters (A7);
 #   6. mutants (each rule removed) go RED through an assertion.
 set -euo pipefail
 
@@ -88,7 +88,7 @@ def check(text: str) -> None:
     assert re.search(r"\"기록됐다\"도\s*\"기록 안 됐다\"도 말하지 않는다", sec), "UNKNOWN must forbid both recorded and not-recorded claims"
     assert re.search(r"권고와 무응답 동작은 별개", sec), "recommendation/default separation missing (A2)"
     assert re.search(r"기한 경과는 적용이 아니다", sec) and "--receipt" in sec, "deadline != applied / receipt rule missing (A3)"
-    assert re.search(r"120바이트.{0,40}120자가 아니다", sec), "120-byte (not character) label limit missing (A7)"
+    assert re.search(r"300바이트.{0,40}300자가 아니다", sec), "300-byte (not character) label limit missing (A7)"
     assert "--supersedes" in sec and "decision-resolve" in sec, "supersede and resolve lines missing"
 
 
@@ -114,7 +114,7 @@ mutants = [
     ("failed-record-claim", doc_text.replace("통지하지 않는다", "통지한다")),
     ("default-merged-into-recommendation", doc_text.replace("권고와 무응답 동작은 별개다", "권고가 곧 기본값이다")),
     ("deadline-means-applied", doc_text.replace("기한 경과는 적용이 아니다", "기한이 지나면 적용된 것으로 본다")),
-    ("label-120-chars", doc_text.replace("120바이트**(한글 120자가 아니다", "120자**(")),
+    ("label-300-chars", doc_text.replace("300바이트**(한글 300자가 아니다", "300자**(")),
     ("section-removed", doc_text.replace(HEADING, "## 기타")),
     ("unknown-line-removed", re.sub(r"(?m)^- \*\*결과 미확인.*?(?=^- \*\*권고와)", "", doc_text, flags=re.S)),
     ("unknown-claims-not-recorded", doc_text.replace("\"기록됐다\"도\n  \"기록 안 됐다\"도 말하지 않는다", "\"기록 안 됐다\"고 알린다")),
