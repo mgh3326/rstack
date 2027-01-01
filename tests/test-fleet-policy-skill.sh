@@ -107,6 +107,9 @@ FORBIDDEN = {
     "retired-lead-routing-role": re.compile(r"panewire resolve --role lead"),
     "operator-desk-creates-hk-records": re.compile(r"(?i)operator-desk (?:creates?|makes?) hk records?"),
     "unconditional-deploy-to-operator-desk": re.compile(r"(?i)deploys? \(operator-desk\)"),
+    # hk 12389: the catalog hand-off and the [exp] prefix ended with hk 3963 and hk 3964.
+    "interim-catalog-handoff": re.compile(r"hand the prepared catalog-push file to a lane that is already a catalog writer"),
+    "interim-exp-title-prefix": re.compile(r"`\[exp\]` title prefix"),
     "stale-catalog-admission-task": re.compile(r"handoffkeep tasks show 3960"),
     "role-worker": re.compile(r"--role worker"),
     "routing-role": re.compile(r"--routing-role"),
@@ -154,6 +157,8 @@ for name, injected in [
     ("literal-role-lane-option", f"- Spawn with `--lane {role_name}`.\n"),
     ("operator-desk-creates-hk-records", "- operator-desk creates hk records.\n"),
     ("unconditional-deploy-to-operator-desk", "- This session is not for deploys (operator-desk).\n"),
+    ("interim-catalog-handoff", "- Until hk 3963 is complete and its record confirms client-id admission, hand the prepared catalog-push file to a lane that is already a catalog writer. Check `handoffkeep tasks show 3963`; use catalog write authority only after this condition is recorded.\n"),
+    ("interim-exp-title-prefix", "- Until hk 3964 deploys the `research` task kind, give the experiment task the `[exp]` title prefix; after deployment, create it with `--kind research`.\n"),
     ("stale-catalog-admission-task", "- Check `handoffkeep tasks show 3960`.\n"),
     ("role-worker", "- Example: `--role worker`.\n"),
     ("routing-role", "- Example: `--routing-role consult`.\n"),
