@@ -146,6 +146,14 @@ FORBIDDEN = [
     ("fleet", "routing-prefers-other-family", r"Routing prefers a reviewer from a family other than every material author family", "\nRouting prefers a reviewer from a family other than every material author family.\n"),
     # decision 223 / hk 2788 and hk 3294: the temporary rules whose end tasks are closed.
     ("wake", "cutover-marker-removed", r"Temporary \(operator-desk 2026-11-03, hk 2788\)", "\n*Temporary (operator-desk 2026-11-03, hk 2788): ends when the hk 2788 slice 5 cutover ships (hk 2788).*\n"),
+    # hk 12389: the temporary rules whose end condition is met; the tools do these steps now.
+    ("wake", "round-5-interim-removed", r"Until panewire hk 4262 ships", "\nUntil panewire hk 4262 ships, at round 5 the worker ESCs.\n"),
+    ("wake", "round-7-interim-removed", r"Until mergewake hk 4264 ships", "\nUntil mergewake hk 4264 ships, at round 7 the worker ESCs.\n"),
+    ("wake", "unblocked-marker-removed", r"Temporary \(operator 2026-11-12, hk 4114\): ends when hk automatic unblocked", "\n*Temporary (operator 2026-11-12, hk 4114): ends when hk automatic unblocked notices deploy (hk 3292).*\n"),
+    ("fleet", "round-5-interim-removed", r"Until panewire hk 4262 ships", "\nUntil panewire hk 4262 ships, at round 5 the worker ESCs.\n"),
+    ("fleet", "round-7-interim-removed", r"Until mergewake hk 4264 ships", "\nUntil mergewake hk 4264 ships, at round 7 the worker ESCs.\n"),
+    ("consult", "ss-pin-exception-removed", r"예외 — 디자인 세션의 SS 고정", "\n**예외 — 디자인 세션의 SS 고정.** 프로필을 직접 고정한다.\n"),
+    ("desk", "sessionless-inbox-check-removed", r"hk 4150", "\n*Temporary (operator 2026-11-12, hk 4152): ends when panewire wakes the desk (hk 4150).*\n"),
     # T2 (hk state names): desk and decision-request use the current names only.
     ("desk", "legacy-needs-decision", r"needs_decision", "\n`needs_decision` is the open-decision state.\n"),
     ("desk", "legacy-in-progress", r"\bin_progress\b", "\nA task in_progress waits.\n"),
