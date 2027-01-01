@@ -57,6 +57,7 @@ docs["spawn"] = refs["spawn.md"]
 docs["watching"] = refs["watching.md"]
 docs["relay"] = refs["relay.md"]
 docs["reap"] = refs["reap.md"]
+docs["robin"] = (root / "skills/robin-mode/SKILL.md").read_text(encoding="utf-8")
 docs["desk"] = Path(os.environ.get("DESK_SKILL", root / "skills/desk/SKILL.md")).read_text(encoding="utf-8")
 docs["fleet-review"] = Path(root / "skills/fleet-review/SKILL.md").read_text(encoding="utf-8")
 
@@ -135,6 +136,10 @@ REQUIRED = [
     ("wake", "## Harvest — the `[wake]` event", "harvest-session-closes-no-pane", r"Record why the lane is kept, or that its task is terminal and the node sweep will close its pane\. The session closes no pane\."),
     ("wake", "### Preservation evidence (refactors)", "preservation-template", r"\| Existing invariant \| Production entry point \| Executed evidence \|"),
     ("wake", "## BLOCKED", "no-fix-worker-while-alive", r"Do not spawn a fix worker while that attempt is alive"),
+    ("wake", "## Rules", "brief-browser-closed", r"A browser or browser tool you start is closed when its use ends, in the same turn \(`robin-mode` §Browsers\)"),
+    ("robin", "## Browsers", "browser-closed-same-turn", r"is closed when its use ends, in the same turn and also when the run fails"),
+    ("robin", "## Browsers", "browser-headless-run", r"On a headless host, prefer a headless run that exits by itself"),
+    ("robin", "## Browsers", "browser-only-own", r"Close only what you started, never the operator's own browser or another job's"),
     ("wake", "## Rules", "brief-preservation-ref", r"preservation table \(`wake`\s+§READY, Preservation evidence\)"),
     ("wake", "## Rules", "worker-round-3-consult-esc", r"At round 3 without a pass, stop patching; ask your design lane for a consult one grade above your seat in another family: ESC --type decision to your owner lane with the packet as an hk doc key \(every finding so far, ask for the root cause\); do not run panewire consult request and do not call any model API yourself"),
     ("wake", "## Rules", "push-during-consult-uses-round", r"a push made while a consult runs still uses a round"),
