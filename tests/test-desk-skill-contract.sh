@@ -44,7 +44,6 @@ REQUIRED = [
     ("desk", None, "desk-session-name", r"A desk session uses its lane name as its Claude session name \(`claude --name <lane>` or `/rename <lane>`\), so others can address it"),
     ("desk", None, "desk-intake-heading", r"## Intake"),
     ("desk", None, "sessionless-lane-intake", r"세션이 열려 있지 않은 레인으로 온 주문, ESC, READY, finding은 desk가 받아 직접 처리하거나, 일이 많으면 다시 레인으로 나눈다\. 다시 나눌 때는 운영자에게 해당 레포의 디자인 세션을 열어 달라고 하고, 세션이 열리면 그 세션에 일을 넘긴다\. 수신함에 남겨 다음 세션을 기다리지 않는다\."),
-    ("desk", "## Resume", "sessionless-inbox-until-wake", r"\*Temporary \(operator 2026-11-12, hk 4152\): ends when panewire wakes the desk for a lane with no live session \(hk 4150\)\.\* 그때까지 desk는 resume할 때와 다음에 깨어날 때 세션이 없는 레인들의 수신함도 직접 확인하고, 도착한 일을 처리한다\."),
     ("desk", None, "sessionless-sender-route", r"보낸 쪽은 계속 그 레포의 디자인 레인으로 보낸다\."),
     # hk 5131 (operator decision 397): an hk-delivered order to a sessionless lane is read from the task record first.
     ("desk", None, "desk-hk-order-from-record", r"An hk-delivered order to a lane with no open session is handled the same way: read it from the task record, acknowledge it with a task comment that names the order id, then take it as `wake` §Escalation and notifications says\. The message text is not the order\."),

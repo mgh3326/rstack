@@ -146,6 +146,23 @@ FORBIDDEN = [
     ("fleet", "routing-prefers-other-family", r"Routing prefers a reviewer from a family other than every material author family", "\nRouting prefers a reviewer from a family other than every material author family.\n"),
     # decision 223 / hk 2788 and hk 3294: the temporary rules whose end tasks are closed.
     ("wake", "cutover-marker-removed", r"Temporary \(operator-desk 2026-11-03, hk 2788\)", "\n*Temporary (operator-desk 2026-11-03, hk 2788): ends when the hk 2788 slice 5 cutover ships (hk 2788).*\n"),
+    # hk 12389: the temporary rules whose end condition is met; the tools do these steps now.
+    ("wake", "round-5-interim-removed", r"at round 5(?: without a pass)?,? the worker ESCs with every finding",
+     "\nUntil panewire hk 4262 ships, at round 5 the worker ESCs with every finding and the design session re-spawns the PR's work pinned to the next rung.\n"),
+    ("wake", "round-7-interim-removed", r"at round 7(?: without a pass)?,? the worker ESCs",
+     "\nUntil mergewake hk 4264 ships, at round 7 the worker ESCs and the design session keeps the PR held while it cuts scope or takes one SS consult.\n"),
+    ("fleet", "round-5-interim-removed", r"at round 5(?: without a pass)?,? the worker ESCs with every finding",
+     "\nUntil panewire hk 4262 ships, at round 5 without a pass the worker ESCs with every finding; the design session re-spawns the PR's work pinned to the next rung.\n"),
+    ("fleet", "round-7-interim-removed", r"at round 7(?: without a pass)?,? the worker ESCs",
+     "\nUntil mergewake hk 4264 ships, at round 7 without a pass the worker ESCs; the design session keeps the PR held, then cuts the scope.\n"),
+    ("wake", "unblocked-marker-removed", r"ends when hk automatic unblocked notices deploy",
+     "\n*Temporary (operator 2026-11-12, hk 4114): ends when hk automatic unblocked notices deploy (hk 3292).*\n"),
+    ("consult", "ss-pin-exception-removed", r"예외 — 디자인 세션의 SS 고정|consult SS, decision 124",
+     "\n디자인 세션은 `-m <profile> --effort <e>` 로 고정하고 `--override-reason 'consult SS, decision 124' --containment hk:<task>` 를 줄 수 있다.\n"),
+    ("consult", "ss-pin-purpose-removed", r"--purpose architect",
+     "\n  그 좌석이 openai 계열이면 `--purpose architect` 를 추가한다.\n"),
+    ("desk", "sessionless-inbox-check-removed", r"세션이 없는 레인들의 수신함도 직접 확인",
+     "\n그때까지 desk는 resume할 때와 다음에 깨어날 때 세션이 없는 레인들의 수신함도 직접 확인하고, 도착한 일을 처리한다.\n"),
     # T2 (hk state names): desk and decision-request use the current names only.
     ("desk", "legacy-needs-decision", r"needs_decision", "\n`needs_decision` is the open-decision state.\n"),
     ("desk", "legacy-in-progress", r"\bin_progress\b", "\nA task in_progress waits.\n"),

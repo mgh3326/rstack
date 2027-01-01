@@ -70,8 +70,6 @@ After a start or compaction, read in this order before you act on anything you r
    and decision items in the inbox (§Decisions).
 4. Inbox READY/ESC — `panewire inbox list --lane <desk lane> --json`. Read every item since the last
    resume, not only unread ones: a READY can arrive during a long turn and go unnoticed.
-*Temporary (operator 2026-11-12, hk 4152): ends when panewire wakes the desk for a lane with no live session (hk 4150).*
-그때까지 desk는 resume할 때와 다음에 깨어날 때 세션이 없는 레인들의 수신함도 직접 확인하고, 도착한 일을 처리한다.
 5. Live jobs — `panewire jobs list --lane <desk lane> --json`, then each live job's pane state.
 6. PRs awaiting gate — each PR named on a task or a READY:
    `gh pr view <url> --json state,headRefOid,reviewDecision` and `gh pr checks <url>`.
