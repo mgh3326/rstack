@@ -41,6 +41,9 @@ jobs:
         run: python3 tests/test-install.py
   deploy-ok:
     # The any-ref caller posts deploy-ok itself, so this job only reports a workflow_run.
+    # Its display name differs from the status it posts: a check run and a commit status with
+    # one name are ambiguous to mergewake watch (hk 12384).
+    name: post the deploy-ok status
     if: ${{ github.event.workflow_run && always() && !cancelled() && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
     needs: [deploy-macos, install-smoke]
     runs-on: ubuntu-latest
