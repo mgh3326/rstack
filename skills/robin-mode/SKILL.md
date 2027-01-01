@@ -125,6 +125,10 @@ See [`roles.md`](roles.md). Pick the role from the harness's capability, not its
 Adapted from mattpocock/skills `engineering/diagnosing-bugs` (MIT, copyright Matthew Pocock):
 red-command gate and falsifiable hypotheses. https://github.com/mattpocock/skills
 
+## Browsers
+
+A browser or browser tool you start (Chrome, Edge, Firefox, Playwright, a browser MCP server) is closed when its use ends, in the same turn and also when the run fails; remove the temporary profile you made for it. On a headless host, prefer a headless run that exits by itself. Close only what you started, never the operator's own browser or another job's (operator direction A650).
+
 ## Done
 
 Prove it against the real artifact (`principle-prove-it-works`): run the changed thing the way its user runs it — the real binary, script, install dry-run or rendered file — not only a unit test or the diff. Quote the command and its output, and check `git ls-remote`. If the real artifact cannot run in this environment, say UNVERIFIED rather than substituting a mock. Report facts, failures and skips as they are.

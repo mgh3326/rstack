@@ -20,6 +20,9 @@ pane 메시지는 그 알림이다. 콘솔(큐 drawer · Decisions)은 이 기�
 - ChatGPT(dots) 채널은 operator-only 요청에 답할 수 없다: hk 가 그 경로의 human_only 요청을 거부한다(`RefuseOperatorOnly`). 운영자 확인이 필요한 시도는 열린 채로 남는다(`DecisionResultPendingConfirmation`).
 - `human_only` 요청은 콘솔에서 답한다. pane 으로 받은 human-only 답은 아래 세션 채널 닫기로 닫는다; human-only 가 아닌 요청은 `tasks decision-resolve` 로 닫아도 된다.
 
+- **묻기 전에 열린 요청을 본다.** `handoffkeep decisions list --status open` 에는 모든 레인의 열린 요청이 나온다.
+  같은 문제를 묻는 요청이 이미 있으면 새 요청을 만들지 않고 운영자에게도 다시 묻지 않는다. 보탤 것은 그 요청의
+  태스크에 댓글로 남긴다(자기 요청의 질문을 바꿀 때만 아래 `--supersedes`).
 - **기록 먼저, 알림에 request_id.** 출력의 `request_id`(`dr-<task>-<rev>`)를 붙여 알린다
   (출력 `notify` 줄). 명령이 실패하면(`NOT recorded`) 기록되지 않은 것이다 — 그때는
   "콘솔에서 보인다"고 통지하지 않는다.
@@ -46,6 +49,16 @@ pane 메시지는 그 알림이다. 콘솔(큐 drawer · Decisions)은 이 기�
 ### human-only pane 답변 닫기
 
 pane 으로 받은 human-only 답은 세션 채널로 닫는다: `handoffkeep decisions resolve request <dr-id> --channel session --quote '<운영자 원문>' --option <X>`. 요청이 닫히면 질문만 싣던 kind=decide 태스크는 hk 가 그 답과 함께 닫는다(handoffkeep hk 5201) — 물은 세션이 따로 `tasks transition` 하지 않는다.
+
+### 다른 레인의 열린 요청이 이 세션에서 풀렸을 때
+
+운영자가 이 세션에서 어느 레인의 것이든 열린 요청이 묻는 문제를 정하면, 물은 레인이 다시 묻게 두지 않고 같은
+턴에 그 요청에 기록한다. 말이 선택지를 고르면 위의 세션 채널 명령으로 그 `<dr-id>` 를 닫는다(물은 레인은 hk 가
+깨운다). 고르지 않으면 요청은 열어 두고 그 태스크에 운영자 원문을 댓글로 남긴다.
+
+- 물은 레인은 열린 요청을 운영자에게 다시 꺼내기 전에 그 태스크의 최신 댓글을 읽는다.
+- 수치나 결과를 기다리는 요청은 선택지와 함께 다시 나열하지 않는다. 무엇을 언제까지 기다리는지만 말한다.
+- 기록된 요청의 답에만 쓴다. 새 행동의 승인은 다른 세션이 대신 받아 전하지 않는다.
 
 ## 데스크 결정 루프
 

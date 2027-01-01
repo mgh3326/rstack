@@ -746,6 +746,7 @@ Until mergewake hk 4264 ships, at round 7 the worker ESCs so the design session 
 - No Postgres, production DB or broker API, and never pass an env-file path to anything.
   Read-only hk CLI is allowed (`handoffkeep tasks show`, `doc get`, `doc list`).
 - No pattern kills (`pkill`, `killall`, `pgrep -f`); signal only pids you started.
+- A browser or browser tool you start is closed when its use ends, in the same turn (`robin-mode` §Browsers).
 - Run a test script as a child (`bash tests/X.sh`); never `source` it into a `set -u` or traced shell.
 - Comparison or mutant copies come from `git clone` or `git worktree add`, never `cp -R` of a
   linked worktree.

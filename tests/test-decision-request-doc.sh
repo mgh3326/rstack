@@ -90,6 +90,15 @@ def check(text: str) -> None:
     assert re.search(r"기한 경과는 적용이 아니다", sec) and "--receipt" in sec, "deadline != applied / receipt rule missing (A3)"
     assert re.search(r"300바이트.{0,40}300자가 아니다", sec), "300-byte (not character) label limit missing (A7)"
     assert "--supersedes" in sec and "decision-resolve" in sec, "supersede and resolve lines missing"
+    # hk 12340: one matter is asked once, whichever session the operator settles it in.
+    assert re.search(r"묻기 전에 열린 요청을 본다\.\*\* `handoffkeep decisions list --status open`", sec), "look at the open requests before asking missing"
+    assert re.search(r"같은 문제를 묻는 요청이 이미 있으면 새 요청을 만들지 않고 운영자에게도 다시 묻지 않는다", sec), "no second request on one matter missing"
+    other = flat(section(text, "### 다른 레인의 열린 요청이 이 세션에서 풀렸을 때"))
+    assert re.search(r"어느 레인의 것이든 열린 요청이 묻는 문제를 정하면.{0,60}같은 턴에 그 요청에 기록한다", other), "settled-elsewhere request recorded in the same turn missing"
+    assert re.search(r"고르지 않으면 요청은 열어 두고 그 태스크에 운영자 원문을 댓글로 남긴다", other), "words that choose no option become a comment missing"
+    assert re.search(r"다시 꺼내기 전에 그 태스크의 최신 댓글을 읽는다", other), "read the newest comment before asking again missing"
+    assert re.search(r"수치나 결과를 기다리는 요청은 선택지와 함께 다시 나열하지 않는다", other), "waiting request not listed again missing"
+    assert re.search(r"기록된 요청의 답에만 쓴다\. 새 행동의 승인은 다른 세션이 대신 받아 전하지 않는다", other), "no approval by relay missing"
 
 
 check(doc_text)
@@ -126,6 +135,13 @@ mutants = [
     ("pane-close-removed", doc_text.replace("pane 으로 받은 답은 같은 턴에 운영자의 말 그대로", "pane 답은 나중에", 1)),
     ("hk-record-removed", doc_text.replace("inbox 알림이 아니라 hk 기록", "inbox 알림대로", 1)),
     ("dots-may-answer-human-only-readded", doc_text.replace(HEADING, HEADING + "\n- GPT Dots may answer a `human_only` request only as `operator_decided`, with the operator's verbatim quote and exact `request_id`; GPT Dots' own judgement never closes it.", 1)),
+    ("open-requests-look-removed", doc_text.replace("`handoffkeep decisions list --status open`", "기억", 1)),
+    ("second-request-allowed", doc_text.replace("새 요청을 만들지 않고 운영자에게도 다시 묻지 않는다", "새 요청을 만든다", 1)),
+    ("settled-elsewhere-left-open", doc_text.replace("물은 레인이 다시 묻게 두지 않고 같은\n턴에 그 요청에 기록한다", "물은 레인이 다시 묻는다", 1)),
+    ("no-option-words-dropped", doc_text.replace("그 태스크에 운영자 원문을 댓글로 남긴다", "지나간다", 1)),
+    ("newest-comment-read-removed", doc_text.replace("그 태스크의 최신 댓글을 읽는다", "그대로 꺼낸다", 1)),
+    ("waiting-request-listed-again", doc_text.replace("선택지와 함께 다시 나열하지 않는다", "선택지와 함께 다시 나열한다", 1)),
+    ("approval-by-relay-allowed", doc_text.replace("새 행동의 승인은 다른 세션이 대신 받아 전하지 않는다", "새 행동의 승인도 전할 수 있다", 1)),
     ("console-button-580-readded", doc_text.replace(HEADING, HEADING + "\n- 콘솔의 답변 버튼은 #580 소관이다. 그 전까지 운영자는 pane 으로 답하고 요청한 레인이 기록한다.", 1)),
 ]
 for label, text in mutants:
