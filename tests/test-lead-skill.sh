@@ -91,7 +91,7 @@ REQUIRED = [
     ("lead", "## Subagents", "verifier-checks-remote-log", L("It runs the closed acceptance list: it satisfies each test command by checking the remote log for the revision its acceptance entry names (host, sha, exact command and result) — the pushed test-only or pre-fix sha for a baseline red entry, `$H` with that mutant's diff applied for a mutant entry, `$H` for green — and runs every other check itself; the verdict and the ledger are recorded on `$H`; it runs no package `go test` on the lead's host beyond the single test above.")),
     ("lead", "## Subagents", "round-cap-non-blocking", L("**Round cap is 2 for non-blocking findings.** After round 2 the remaining non-blocking findings stay on the PR and file no task")),
     ("lead", "## Subagents", "round-cap-p0-critical-never-deferred", L("P0/P1 and critical/high are never deferred (§Ledger)")),
-    ("lead", None, "ledger-findings-leave-or-defer", L("left on the PR with a reason (a medium or low finding, operator decision 675), or deferred to a task (a data-loss or migration finding) before the merge")),
+    ("lead", None, "ledger-findings-leave-or-defer", L("left on the PR with a reason (a medium or low finding off the never-skip list, operator decision 675), or deferred to a task (a data-loss or migration finding) before the merge")),
     ("lead", "## Subagents", "blocking-fix-past-cap", L("A blocking fix gets a further independent review of that fix only; if a third blocking round is needed, send the STUCK line (§Store) and re-scope or split the unit. The cap never counts as approval")),
     ("lead", "## Subagents", "p3-only-skips-rereview", L("**Only P3 wording in prose that states no rule skips re-review** (typos, comments, examples, phrasing)")),
     ("lead", "## Subagents", "rule-change-rereviewed", L("Any change to code, tests, a contract, a policy or a rule's text, a SKILL.md included, gets an independent review of that change")),
@@ -200,6 +200,8 @@ FORBIDDEN = {
     "plan-waits-for-operator-look": re.compile(r"(?i)(?:wait|waits|waiting|block|blocks|blocked|pause|stop)s?\s+(?:for|on|until)\s+the operator(?:'s)?\s+(?:look|to look|confirm|confirmation|to confirm|to check|to test|to play|to approve)"),
     # hk 12439 (operator decision 675): a round cap no longer turns non-blocking findings into tasks.
     "round-cap-follow-up-tasks": re.compile(r"(?i)remaining non-blocking findings become follow-up tasks"),
+    # hk 12439 review: a round cap may not leave a never-skip finding.
+    "round-cap-leaves-never-skip": re.compile(r"(?i)a medium or low finding is left \("),
 }
 FLEET_FORBIDDEN = {
     "never-skip-medium-low-self-dismiss": re.compile(r"(?i)medium or low findings in this list (?:can be|may be) self-dismissed"),

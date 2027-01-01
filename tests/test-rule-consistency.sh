@@ -76,13 +76,17 @@ REQUIRED = [
     ("wake", None, "decision-675-449-narrowed", r"\(operator decision 675, which narrows decision 449\)"),
     ("fleet", None, "leave-verb-form", r"`r<thread> dismiss <evidence>`, `r<thread> leave <reason>` or `r<thread> defer hk <id>`"),
     ("wake", None, "leave-verb-form", r"`r<thread> dismiss <evidence>` \| `r<thread> leave <reason>` \| `r<thread> defer hk <id>`"),
-    ("fleet", "## Triage rubric", "leave-bullet", r"\*\*leave\*\* — a medium or low finding that is not data loss or migration \(operator decision 675\)\. It stays on the PR as a review comment and files no task\."),
+    ("fleet", "## Triage rubric", "leave-bullet", r"\*\*leave\*\* — a medium or low finding that is off the never-skip list, or is on a money or order path \(operator decision 675, decision 609\)\. It stays on the PR as a review comment and files no task\."),
     ("fleet", "## Triage rubric", "defer-data-loss-only", r"\*\*defer\*\* — a data-loss or migration finding that is real but outside the contract or the PR's size \(operator decision 675\)"),
     ("wake", None, "followup-data-loss-only", r"The rule covers deferred findings \(a data-loss or migration finding only, operator decision 675\) and a fix that missed the merge"),
+    ("fleet", "## Review axes", "never-skip-defer-path-line44", r"a data-loss or migration finding may also take the one-task defer path there, operator decision 675"),
+    ("fleet", "## Triage rubric", "never-skip-defer-path-pointer", r"when none is open, use operator-desk\. They are never self-dismissed\. A data-loss or migration finding may take the one-task defer path instead"),
+    ("fleet", "## Triage rubric", "table-never-skip-fixed-or-escalated", r"any other never-skip finding is fixed or escalated"),
+    ("fleet", "## Triage rubric", "leave-never-skip-exception", r"A never-skip finding off a money or order path is never left: data loss and migration take the defer path, and the rest are fixed or escalated"),
     ("fleet", "## Triage rubric", "defer-after-clean-head",
-     r"once a head of the PR has no critical or high finding in any pass, push nothing more for medium or low findings in that PR, and file no task for them\. Answer each open medium or low finding that is not data loss or migration with `r<thread> leave <reason>` in the round's dispositions block"),
+     r"once a head of the PR has no critical or high finding in any pass, push nothing more for medium or low findings in that PR, and file no task for them\. Answer each open medium or low finding with `r<thread> leave <reason>` in the round's dispositions block, unless it is on the never-skip list and not on a money or order path"),
     ("wake", None, "defer-after-clean-head",
-     r"once a head of the PR has no critical or high finding in any pass, push nothing more for medium or low findings in that PR, and file no task for them\. Answer each open medium or low finding that is not data loss or migration with `r<thread> leave <reason>` in the round's dispositions block"),
+     r"once a head of the PR has no critical or high finding in any pass, push nothing more for medium or low findings in that PR, and file no task for them\. Answer each open medium or low finding with `r<thread> leave <reason>` in the round's dispositions block, unless it is on the never-skip list and not on a money or order path"),
     # hk 9487 (operator decision 606): a PR follow-up task carries its grade and tier marker when filed.
     ("fleet", "## Triage rubric", "followup-marker-at-filing",
      r"titled `PR #<n> follow-ups: \.\.\. \(grade <G>, T<n>\)`, every deferred finding with path:line\), and leave the head as it is so the PR merges\. The marker is in the title when the task is filed, so the task can be spawned as filed \(operator decision 606\): the tier is the floor of the surface the deferred findings touch, and the grade is the grade of the PR's own task unless the findings are plainly lighter\."),
@@ -134,6 +138,9 @@ REQUIRED = [
 # (doc, row name, pattern on the flattened doc, text a mutant appends)
 FORBIDDEN = [
     # hk 12439 (operator decision 675): the old medium/low defer wording stays gone; data loss and migration keep defer.
+    ("fleet", "leave-unqualified-449", r"Answer each open medium or low finding that is not data loss or migration with", "\nAnswer each open medium or low finding that is not data loss or migration with `r<thread> leave <reason>` in the round's dispositions block.\n"),
+    ("wake", "leave-unqualified-449", r"Answer each open medium or low finding that is not data loss or migration with", "\nAnswer each open medium or low finding that is not data loss or migration with `r<thread> leave <reason>` in the round's dispositions block.\n"),
+    ("fleet", "leave-bullet-unqualified", r"a medium or low finding that is not data loss or migration \(operator decision 675\)", "\n- **leave** — a medium or low finding that is not data loss or migration (operator decision 675).\n"),
     ("fleet", "medium-defer-task-each-open", r"Answer each open medium finding with a `defer hk <id>` line", "\nAnswer each open medium finding with a `defer hk <id>` line in the round's dispositions block.\n"),
     ("wake", "medium-defer-task-each-open", r"Answer each open medium finding with a `defer hk <id>` line", "\nAnswer each open medium finding with a `defer hk <id>` line in the round's dispositions block.\n"),
     ("fleet", "money-order-deferred-removed", r"may be deferred like any other \(operator decision 609\)", "\nA medium or low finding on a money or order path may be deferred like any other (operator decision 609).\n"),
