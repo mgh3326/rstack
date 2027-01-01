@@ -89,7 +89,9 @@ REQUIRED = [
     ("lead", "## Subagents", "cheap-review-first", L("**Review order: cheap independent review first.** Round 1 reviews the full PR; a later round reviews the open findings, the fix delta and its impact paths, and carries the earlier dispositions forward (`fleet-review` §Rounds). Remote tests may run beside it")),
     ("lead", "## Subagents", "verifier-only-on-passed-head", L("**The heavy same-family verifier starts only on a head the independent review passed.** Never start a verifier on a head that may still change (rstack#55: 6 rounds and 5 discarded verifiers, against 1-2 rounds and 0 in the 2026-11-09 trial)")),
     ("lead", "## Subagents", "verifier-checks-remote-log", L("It runs the closed acceptance list: it satisfies each test command by checking the remote log for the revision its acceptance entry names (host, sha, exact command and result) — the pushed test-only or pre-fix sha for a baseline red entry, `$H` with that mutant's diff applied for a mutant entry, `$H` for green — and runs every other check itself; the verdict and the ledger are recorded on `$H`; it runs no package `go test` on the lead's host beyond the single test above.")),
-    ("lead", "## Subagents", "round-cap-non-blocking", L("**Round cap is 2 for non-blocking findings.** After round 2 the remaining non-blocking findings become follow-up tasks; P0/P1 and critical/high are never deferred (§Ledger)")),
+    ("lead", "## Subagents", "round-cap-non-blocking", L("**Round cap is 2 for non-blocking findings.** After round 2 the remaining non-blocking findings stay on the PR and file no task")),
+    ("lead", "## Subagents", "round-cap-p0-critical-never-deferred", L("P0/P1 and critical/high are never deferred (§Ledger)")),
+    ("lead", None, "ledger-findings-leave-or-defer", L("left on the PR with a reason (a medium or low finding, operator decision 675), or deferred to a task (a data-loss or migration finding) before the merge")),
     ("lead", "## Subagents", "blocking-fix-past-cap", L("A blocking fix gets a further independent review of that fix only; if a third blocking round is needed, send the STUCK line (§Store) and re-scope or split the unit. The cap never counts as approval")),
     ("lead", "## Subagents", "p3-only-skips-rereview", L("**Only P3 wording in prose that states no rule skips re-review** (typos, comments, examples, phrasing)")),
     ("lead", "## Subagents", "rule-change-rereviewed", L("Any change to code, tests, a contract, a policy or a rule's text, a SKILL.md included, gets an independent review of that change")),
@@ -104,7 +106,7 @@ REQUIRED = [
     ("fleet", "## Triage rubric", "fix-reply-names-test-on-prior-head", r"the round's comment names a test that fails on the previous reviewed head and passes on the new one, and claims only what that test shows; where no test can be written \(a document line, a build file\) the comment says so in one clause"),
     ("fleet", "## Triage rubric", "other-pr-never-dismiss", r"For every other PR, fix these findings or escalate them to the repo's design session; when none is open, use operator-desk\. They are never self-dismissed"),
     # hk 9489 (operator decision 609): the never-skip fix-or-escalate rule names the money/order-path defer.
-    ("fleet", "## Triage rubric", "never-skip-money-order-defer", r"Deferring is not dismissing: a medium or low finding on a money or order path may still be deferred under decision 449 on any PR, as the decision-449 bullet above says \(operator decision 609\)\."),
+    ("fleet", "## Triage rubric", "never-skip-money-order-leave", r"Leaving is not dismissing: a medium or low finding on a money or order path may still be left under decision 675 on any PR, as the decision-449 bullet above says \(operator decision 609\)\."),
     ("fleet", "## A verdict covers a patch, not a SHA", "lead-patch-id-limit", r"For the lead's own PRs, patch-id carryover covers only the independent review verdict and finding dispositions\. It never covers the lead's test runs or the same-family verifier verdict; record those separately on the final head in `lead` §Ledger"),
     # Store.
     ("lead", "## Store", "hk-replaces-store", r"hk replaces the orchestrate store"),
@@ -196,9 +198,13 @@ FORBIDDEN = {
     "writes-no-product-code": re.compile(r"(?i)\b(?:writes no product code(?: itself)?|never the code)\b"),
     # hk 4916 (operator decision 339): no plan step waits for the operator's look or confirmation.
     "plan-waits-for-operator-look": re.compile(r"(?i)(?:wait|waits|waiting|block|blocks|blocked|pause|stop)s?\s+(?:for|on|until)\s+the operator(?:'s)?\s+(?:look|to look|confirm|confirmation|to confirm|to check|to test|to play|to approve)"),
+    # hk 12439 (operator decision 675): a round cap no longer turns non-blocking findings into tasks.
+    "round-cap-follow-up-tasks": re.compile(r"(?i)remaining non-blocking findings become follow-up tasks"),
 }
 FLEET_FORBIDDEN = {
     "never-skip-medium-low-self-dismiss": re.compile(r"(?i)medium or low findings in this list (?:can be|may be) self-dismissed"),
+    # hk 12439 (operator decision 675): money/order medium-low findings are left, not deferred, under decision 449.
+    "money-order-deferred-under-449": re.compile(r"(?i)may still be deferred under decision 449"),
 }
 
 
@@ -238,6 +244,7 @@ expect_red("docs-skip-rereview-injected", check,
 count += 1
 
 for name, injected in [
+    ("round-cap-follow-up-readded-injected", "- After round 2 the remaining non-blocking findings become follow-up tasks.\n"),
     ("never-runs-t3-work-injected", "- The lead never runs T3 work.\n"),
     ("never-merges-deploy-approval-injected", "- The lead never merges a PR that touches a `deploy_approval` path.\n"),
     ("watch-revert-merged-by-desk-injected", "- A revert PR that `watch` opens is merged by the desk.\n"),
@@ -254,6 +261,10 @@ for name, injected in [
 
 expect_red("never-skip-medium-low-self-dismiss-injected-in-fleet", check,
            {**docs, "fleet": docs["fleet"] + "\n- Medium or low findings in this list may be self-dismissed.\n"})
+count += 1
+
+expect_red("money-order-deferred-readded-injected-in-fleet", check,
+           {**docs, "fleet": docs["fleet"] + "\n- A medium or low finding on a money or order path may still be deferred under decision 449.\n"})
 count += 1
 
 # Substitution mutants (hk 3656 round 1): a deletion removes a whole pinned sentence, so each

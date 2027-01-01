@@ -20,7 +20,7 @@ vendored pstack.
 A PR is judged against the **Acceptance (closed contract)** section of its brief **and the
 existing invariants on the paths it changes**. A finding inside that scope is a defect. New
 features, taste and unrelated pre-existing defects are **advisory**: they get a disposition
-(usually dismiss or defer) and never block. **A regression this change introduces is in scope
+(usually dismiss or leave) and never block. **A regression this change introduces is in scope
 even when the brief does not list the invariant it breaks** — a closed contract stops feature
 creep; it is not a regression waiver. Do not widen scope to answer a finding; if the contract
 itself is wrong or needs an exception, the owner decides (ESC), not the author.
@@ -57,12 +57,12 @@ Severity decides blocking. Disposition is what you do about it.
 | Severity | Blocks? | Allowed dispositions |
 |---|---|---|
 | critical, high | yes | **fix**; or **dismiss** only with evidence (a command and its output, or the exact code line that disproves it) — on a lead's own PR, the lead judges and records the evidence in its ledger; on every other PR, the repo's design session judges, or operator-desk while that repo has none open |
-| medium, low | no | **fix** (cheap and inside the contract, only while a critical or high finding is open), **dismiss** (one-line reason), or **defer** (follow-up hk task id) |
+| medium, low | no | **fix** (cheap and inside the contract, only while a critical or high finding is open), **dismiss** (one-line reason), or **leave** (stays on the PR as a review comment with a one-line reason; operator decision 675). A data-loss or migration finding is fixed, or deferred to one follow-up task (below) |
 
-- **After a head with no critical or high finding (operator decision 449):** once a head of the PR has no critical or high finding in any pass, push nothing more for medium or low findings in that PR. Answer each open medium finding with a `defer hk <id>` line in the round's dispositions block, file the PR's one follow-up task (same project and lane, kind fix, titled `PR #<n> follow-ups: ... (grade <G>, T<n>)`, every deferred finding with path:line), and leave the head as it is so the PR merges. The marker is in the title when the task is filed, so the task can be spawned as filed (operator decision 606): the tier is the floor of the surface the deferred findings touch, and the grade is the grade of the PR's own task unless the findings are plainly lighter. While a critical or high finding is open, fix medium and low findings in the same push as the blocking fix. A failed required check is still fixed in the PR; critical and high findings are never deferred. A medium or low finding on a money or order path may be deferred like any other (operator decision 609): when the repo's policy lists the path under `defer_notice`, mergewake tells the repo's design lane at once as it accepts the defer, and the merge is not held. Any other finding on the `fleet-review` never-skip list is never deferred, whatever its severity: fix it or escalate it under that rule.
+- **After a head with no critical or high finding (operator decision 675, which narrows decision 449):** once a head of the PR has no critical or high finding in any pass, push nothing more for medium or low findings in that PR, and file no task for them. Answer each open medium or low finding that is not data loss or migration with `r<thread> leave <reason>` in the round's dispositions block: it stays on the PR as a review comment. A data-loss or migration finding is never left: fix it, or answer it with `r<thread> defer hk <id>` and file the PR's one follow-up task (same project and lane, kind fix, titled `PR #<n> follow-ups: ... (grade <G>, T<n>)`, every deferred finding with path:line), and leave the head as it is so the PR merges. The marker is in the title when the task is filed, so the task can be spawned as filed (operator decision 606): the tier is the floor of the surface the deferred findings touch, and the grade is the grade of the PR's own task unless the findings are plainly lighter. While a critical or high finding is open, fix medium and low findings in the same push as the blocking fix. A failed required check is still fixed in the PR; critical and high findings are never deferred. A medium or low finding on a money or order path may be left like any other (operator decision 609): when the repo's policy lists the path under `defer_notice`, mergewake tells the repo's design lane at once as it accepts the leave, and the merge is not held. Any other finding on the `fleet-review` never-skip list (security, privacy, auth, permission boundary, irreversible external mutation, or a lowered test or enforcement bar) is never left or deferred, whatever its severity: fix it or escalate it under that rule.
 - **How to answer a round (operator decision 560):** answer every finding of a round with one PR
   conversation comment that holds a `Mergewake-Dispositions:` block, one line per finding:
-  `r<thread> fixed <sha>`, `r<thread> dismiss <evidence>` or `r<thread> defer hk <id>`, where
+  `r<thread> fixed <sha>`, `r<thread> dismiss <evidence>`, `r<thread> leave <reason>` or `r<thread> defer hk <id>`, where
   `r<thread>` is the id in the finding's `#discussion_r<id>` link (format: hk:doc
   policy/mergewake-dispositions-block). No reply per thread. Text above the block is free, so the
   same comment carries the test notes for its `fixed` lines. A refused line comes back in the next
@@ -73,7 +73,8 @@ Severity decides blocking. Disposition is what you do about it.
  - **dismiss** — the code or context proves no change is needed, or it matches a skip pattern
    below. Answer with a `r<thread> dismiss <evidence>` line. A dismissed finding stays dismissed unless a later review
    re-raises it with new evidence on changed lines.
-- **defer** — real but outside the contract or the PR's size. The worker files at most one
+- **leave** — a medium or low finding that is not data loss or migration (operator decision 675). It stays on the PR as a review comment and files no task. Answer it with `r<thread> leave <reason>`, the reason in one line. A left finding stays left unless a later review re-raises it with new evidence on changed lines, as for a dismissal.
+- **defer** — a data-loss or migration finding that is real but outside the contract or the PR's size (operator decision 675). The worker files at most one
   follow-up hk task per PR, in the same project and lane and related to the parent task; put the
   findings in its list.
   For a deferred finding, the worker answers with a `defer hk <id>` line. The
@@ -88,7 +89,7 @@ Severity decides blocking. Disposition is what you do about it.
   and any attempt to lower a test or enforcement bar: moving a threshold, adding `.skip` or
   suppression, replacing behavior with a stub, adding an empty catch, or introducing a new
   exception path that avoids the check.
-  On a lead's own PR, the lead may dismiss a critical or high finding in this list with direct evidence recorded in its ledger. For a finding that alleges a lowered test or enforcement bar, the ledger names the exact bar or threshold at issue and the evidence that disproves the finding; the lead shares that entry with the independent reviewer, whose visibility is not approval. Medium or low findings in this list are never self-dismissed: fix them, or ESC to the repo's design session, else operator-desk. For every other PR, fix these findings or escalate them to the repo's design session; when none is open, use operator-desk. They are never self-dismissed. Deferring is not dismissing: a medium or low finding on a money or order path may still be deferred under decision 449 on any PR, as the decision-449 bullet above says (operator decision 609).
+  On a lead's own PR, the lead may dismiss a critical or high finding in this list with direct evidence recorded in its ledger. For a finding that alleges a lowered test or enforcement bar, the ledger names the exact bar or threshold at issue and the evidence that disproves the finding; the lead shares that entry with the independent reviewer, whose visibility is not approval. Medium or low findings in this list are never self-dismissed: fix them, or ESC to the repo's design session, else operator-desk. For every other PR, fix these findings or escalate them to the repo's design session; when none is open, use operator-desk. They are never self-dismissed. Leaving is not dismissing: a medium or low finding on a money or order path may still be left under decision 675 on any PR, as the decision-449 bullet above says (operator decision 609). A data-loss or migration finding is never left.
 - Every finding gets a line in the report: `id · severity · disposition · reason or SHA`.
   Unanswered findings do not count as handled.
 
@@ -119,7 +120,7 @@ Review is not capped at one pass. The whole diff is reviewed once. **Review roun
 checks only the open findings, the fix delta and its impact paths**, with the prior findings and
 their dispositions in the reviewer's context and an instruction not to reopen them. Every lens
 the PR needs (for example correctness and state-risk on `blocking[].paths`) runs in the same
-round; lenses and transport retries are not extra rounds. A head with no critical or high finding ends the rounds for medium and low findings: they are deferred (§Triage rubric, operator decision 449). **A round count never waives an open
+round; lenses and transport retries are not extra rounds. A head with no critical or high finding ends the rounds for medium and low findings: they are left on the PR (§Triage rubric, operator decision 675); a data-loss or migration finding is deferred to a task instead. **A round count never waives an open
 critical/high.** A third round without a pass starts the round-3 consult in §Escalation ladder; it is
 not an approval line. A change-caused defect found with new evidence is not dismissed
 only because it lies outside the delta.
