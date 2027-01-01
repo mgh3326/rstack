@@ -68,6 +68,7 @@ Severity decides blocking. Disposition is what you do about it.
   same comment carries the test notes for its `fixed` lines. A refused line comes back in the next
   findings as `disposition refused: r<thread> <reason>`; answer it in a new block. A thread reply
   still counts, but it is not the default.
+  When you answer a round without a push (only `leave`, `dismiss` or `defer` lines), send your owner lane one `--type info` event naming the PR and the head: it ends the round for the stall check.
 - **fix** — a plausible correctness, security, privacy, data-loss, auth, idempotency, race or
   shipped-behavior defect inside the contract. Fix it and answer with a `fixed <sha>` line: the round's comment names a test that fails on the previous reviewed head and passes on the new one, and claims only what that test shows; where no test can be written (a document line, a build file) the comment says so in one clause.
  - **dismiss** — the code or context proves no change is needed, or it matches a skip pattern
