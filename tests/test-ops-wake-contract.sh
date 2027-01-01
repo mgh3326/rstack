@@ -324,7 +324,7 @@ REQUIRED = [
     ("wake", "## Merge gate", "gate-done-marker", r"lists `…/<reviewed head>-done`"),
     ("wake", "## Merge gate", "gate-no-critical-high", r"\*\*No unresolved critical/high finding\.\*\*"),
     # hk 10078 F2: every finding is answered by its Mergewake-Dispositions line, with no reply per thread.
-    ("wake", "## Merge gate", "gate-findings-dispositions-line", r"Every review finding is fixed, dismissed with a reason, or deferred to a task, and answered by its line in the round's `Mergewake-Dispositions:` block, with no reply per thread \(`fleet-review` §Triage rubric\)"),
+    ("wake", "## Merge gate", "gate-findings-dispositions-line", r"Every review finding is fixed, dismissed with a reason, left on the PR with a one-line reason \(a medium or low finding, operator decision 675\), or deferred to a task \(a data-loss or migration finding\), and answered by its line in the round's `Mergewake-Dispositions:` block, with no reply per thread \(`fleet-review` §Triage rubric\)"),
     ("wake", "## Merge gate", "gate-thread-reply-counts", r"A thread reply still counts \(`fleet-review` §Triage rubric\)"),
     ("wake", "## The loop", "legacy-name-key-proof-limits-provenance", r"For a legacy name key, D comes from the document itself, so the proof shows only that the document is intact; that it is the sender's report rests on the writer's check in §Done when the notice named the key, and is unproven when the reader picked the key from a listing — say so when using the report"),
     ("wake", "## Merge gate", "gate-no-pending-post-merge-ci", r"Sessions do not wait for pending post-merge CI before merging"),
