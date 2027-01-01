@@ -56,6 +56,9 @@ def check(workflows):
     assert deploy.count("statuses: write") == 1, "statuses: write is not declared exactly once"
     ok = job(deploy, "deploy-ok")
     assert "statuses: write" in ok, "statuses: write is not on the deploy-ok job"
+    shown = re.search(r"(?m)^    name: (.+)$", ok)
+    assert shown and shown.group(1).strip() != "deploy-ok", \
+        "the job shows the same name as the deploy-ok status it posts"
     for name in ("deploy-macos", "install-smoke"):
         assert re.search(r"(?m)^    permissions:\n      contents: read\n", job(deploy, name)), \
             f"{name} does not declare its own contents: read permissions"
@@ -115,6 +118,10 @@ expect_red("concurrency keyed per ref", check,
                   "group: deploy-${{ github.repository }}-${{ inputs.ref }}"))
 expect_red("deploy-ok context renamed", check,
            mutate("deploy.yml", "-f context=deploy-ok", "-f context=deploy"))
+expect_red("deploy-ok job named like its status", check,
+           mutate("deploy.yml", "    name: post the deploy-ok status\n", "    name: deploy-ok\n"))
+expect_red("deploy-ok job without its own name", check,
+           mutate("deploy.yml", "    name: post the deploy-ok status\n", ""))
 expect_red("statuses: write leaks to another job", check,
            mutate("deploy.yml", "  deploy-macos:\n", "  deploy-macos:\n    permissions:\n      statuses: write\n"))
 expect_red("deploy-ok also reports a workflow_call", check,
