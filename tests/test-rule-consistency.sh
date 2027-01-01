@@ -71,6 +71,9 @@ REQUIRED = [
      r"\*\*Check the fix before the push \(operator decision 567\):\*\* from the second findings delivery on a PR, the author checks its fix once in-session before pushing it — a reviewer subagent where the harness has one, else a re-read of every changed line against every finding this PR has drawn so far — and pushes one commit per round"),
     ("fleet", "## Rounds", "push-during-consult-uses-round",
      r"a push made while a consult runs still uses a round \(decision 570\)"),
+    # A round answered without a push leaves no other sign, and the stall check would report the author as stuck.
+    ("fleet", "## Triage rubric", "round-end-info", r"When you answer a round without a push \(only `leave`, `dismiss` or `defer` lines\), send your owner lane one `--type info` event naming the PR and the head: it ends the round for the stall check\."),
+    ("wake", None, "round-end-info", r"When you answer a round without a push \(only `leave`, `dismiss` or `defer` lines\), send your owner lane one `--type info` event naming the PR and the head: it ends the round for the stall check\."),
     # hk 12439 (operator decision 675): medium and low findings are left on the PR with a reason; no task for them.
     ("fleet", None, "decision-675-449-narrowed", r"\(operator decision 675, which narrows decision 449\)"),
     ("wake", None, "decision-675-449-narrowed", r"\(operator decision 675, which narrows decision 449\)"),
