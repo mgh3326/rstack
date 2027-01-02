@@ -250,6 +250,9 @@ REQUIRED = [
     ("wake", "## The loop", "landing-missing-claim-no-launch", r"Do not go to step 7\. Never launch the ticket another way, replay the request or re-inject the brief"),
     ("wake", "## The loop", "landing-missing-claim-investigation", r"recheck the refs, inspect the job record and, where reachable, make only the read-only pane observation in `ops` spawn §4-2; comment what you find, emit ESC `--type decision` to the owner lane, and wait for its answer in the inbox\."),
     ("wake", "## The loop", "landing-no-http", r"never your own HTTP call"),
+    # hk 12609 (operator decision 686): the job name and the branch name end with the hk task number.
+    ("wake", "## The loop", "names-end-with-task-number", r"\*\*`<slug>` and `<job>` both end with the hk task number \(operator decision 686\):\*\* for task 12593, branch `wk/login-retry-12593` and job `app-login-retry-12593`"),
+    ("wake", "## The loop", "names-length-keeps-number", r"Keep the job name within 29 characters: an agent name holds 32, and `-r2` or a tool's `-q1` still has to fit behind the number\. Shorten the words, never the number"),
     ("wake", "## The loop", "worktree-push-after-add", r"git -C ~/work/<repo> worktree add -b wk/<slug> ~/work/<repo>\.<slug> origin/main\s+git -C ~/work/<repo>\.<slug> push -u origin wk/<slug>"),
     ("wake", "## The loop", "worktree-push-rc81", r"Push immediately after creating the worktree: `panewire spawn` refuses an unpushed branch with rc 81 before making any hub request"),
     ("wake", "## The loop", "landing-reconciling-wait", r"While the hub reports `reconciling` it keeps ownership and sends no `SPAWN_FAILED`: wait for a terminal event; never launch another way or replay as a retry\."),

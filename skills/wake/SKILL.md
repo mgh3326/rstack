@@ -207,7 +207,12 @@ for the ticket fields. Changed here: the tracker is hk, and evidence is pinned t
    Expected duration (2h small fix, 6h feature, 1d large) is what hk `policy/quota-stop` reads
    when a pane stops on quota.
    At one day or more, record why the ticket cannot be split before the worker spawn with `--split-reason` (§Settle before spawning, Tickets; operator decision 594).
-2. **Worktree** from fresh `origin/main`, never in the canonical checkout:
+2. **Worktree** from fresh `origin/main`, never in the canonical checkout.
+   **`<slug>` and `<job>` both end with the hk task number (operator decision 686):** for task 12593, branch
+   `wk/login-retry-12593` and job `app-login-retry-12593`. A job name is never reused and a merged PR's branch stays
+   on the remote, so a name without the number clashes sooner or later. Keep the job name within 29 characters: an agent
+   name holds 32, and `-r2` or a tool's `-q1` still has to fit behind the number. Shorten the words, never the number.
+   Jobs and branches that already exist keep their names.
    ```sh
    git -C ~/work/<repo> fetch
    git -C ~/work/<repo> worktree add -b wk/<slug> ~/work/<repo>.<slug> origin/main
